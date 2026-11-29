@@ -144,17 +144,22 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label fw-bold">Stones / Diamonds Issued (Weight)</label>
                             <div class="input-group">
-                                <input type="number" step="0.001" class="form-control" name="stones_issued_weight" value="{{ old('stones_issued_weight', '0.000') }}">
+                                <input type="number" step="0.001" class="form-control" name="stones_issued_weight" value="{{ old('stones_issued_weight', $order->stone_weight > 0 ? $order->stone_weight : '0.000') }}">
                                 <span class="input-group-text">cts / g</span>
                             </div>
                         </div>
                         <div class="col-md-3 mb-3">
                             <label class="form-label fw-bold">Stones / Diamonds Pieces</label>
-                            <input type="number" class="form-control" name="stones_issued_pieces" value="{{ old('stones_issued_pieces', '0') }}">
+                            <input type="number" class="form-control" name="stones_issued_pieces" value="{{ old('stones_issued_pieces', $order->stone_pieces > 0 ? $order->stone_pieces : '0') }}">
                         </div>
                         <div class="col-md-5 mb-3">
                             <label class="form-label fw-bold">Stones / Diamonds Packet Description</label>
-                            <input type="text" class="form-control" name="stones_issued_description" value="{{ old('stones_issued_description') }}" placeholder="e.g. CZ stones, Solitaire 0.50 ct, Emeralds">
+                            @php
+                                $defaultStoneDesc = collect($order->stone_details ?? [])->map(function($s) {
+                                    return trim(($s['name'] ?? '') . ' ' . ($s['weight'] ?? '') . ($s['unit'] ?? ''));
+                                })->filter()->implode(', ');
+                            @endphp
+                            <input type="text" class="form-control" name="stones_issued_description" value="{{ old('stones_issued_description', $defaultStoneDesc) }}" placeholder="e.g. CZ stones, Solitaire 0.50 ct, Emeralds">
                         </div>
                     </div>
                 </div>
@@ -172,7 +177,7 @@
                         <div class="col-md-3 mb-3">
                             <label class="form-label fw-bold">Allowed Wastage %</label>
                             <div class="input-group">
-                                <input type="number" step="0.01" class="form-control" name="allowed_wastage_percent" id="allowed_wastage_percent" value="{{ old('allowed_wastage_percent', '1.50') }}">
+                                <input type="number" step="0.01" class="form-control" name="allowed_wastage_percent" id="allowed_wastage_percent" value="{{ old('allowed_wastage_percent', $order->wastage_percent > 0 ? $order->wastage_percent : '1.50') }}">
                                 <span class="input-group-text">%</span>
                             </div>
                             <small class="text-muted">Standard acceptable loss percentage</small>

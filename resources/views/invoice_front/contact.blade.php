@@ -75,6 +75,13 @@
 
                     <h4 data-reveal> Send us a Message</h4>
 
+                    @if (session('success'))
+                        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                            {{ session('success') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
                     <form action="{{ route('contact.store') }}" method="POST">
                         @csrf
 

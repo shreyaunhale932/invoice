@@ -137,6 +137,18 @@
                         <th>Expected Gross Weight</th>
                         <td>{{ number_format($order->expected_gross_weight, 3) }} g</td>
                     </tr>
+                    @if((float)$order->wastage_percent > 0 || (float)$order->wastage_weight > 0)
+                        <tr>
+                            <th>Wastage</th>
+                            <td>{{ number_format($order->wastage_percent, 2) }}% ({{ number_format($order->wastage_weight, 3) }} g)</td>
+                        </tr>
+                    @endif
+                    @if((float)$order->stone_weight > 0 || (int)$order->stone_pieces > 0)
+                        <tr>
+                            <th>Stone Summary</th>
+                            <td>{{ number_format($order->stone_weight, 3) }} g ({{ $order->stone_pieces }} pcs)</td>
+                        </tr>
+                    @endif
                     @if($order->size)
                         <tr>
                             <th>Size / Dimensions</th>
@@ -166,6 +178,34 @@
             </div>
         </div>
 
+        @if(!empty($order->stone_details))
+            <div class="section-header">Stone / Diamond Details</div>
+            <table class="table table-bordered table-custom small mb-4">
+                <thead>
+                    <tr>
+                        <th>Stone</th>
+                        <th class="text-end">Pcs</th>
+                        <th class="text-end">Weight</th>
+                        <th class="text-end">Rate (₹)</th>
+                        <th class="text-end">Amount (₹)</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($order->stone_details as $st)
+                        <tr>
+                            <td>{{ $st['name'] ?? '-' }}</td>
+                            <td class="text-end">{{ $st['pieces'] ?? 0 }}</td>
+                            <td class="text-end">{{ number_format((float)($st['weight'] ?? 0), 3) }} {{ $st['unit'] ?? 'ct' }}</td>
+                            <td class="text-end">₹{{ number_format((float)($st['rate'] ?? 0), 2) }}</td>
+                            <td class="text-end">₹{{ number_format((float)($st['amount'] ?? 0), 2) }}</td>
+                            <td>{{ $st['remarks'] ?? '-' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+
         @if($order->specifications)
             <div class="p-3 bg-light rounded border mb-4">
                 <strong class="d-block mb-1 text-primary">Customization Instructions:</strong>
@@ -191,10 +231,28 @@
                         <th class="text-muted">Estimated Metal Rate:</th>
                         <td class="text-end">₹{{ number_format($order->estimated_rate, 2) }}/g</td>
                     </tr>
+                    @if((float)$order->wastage_amount > 0)
+                        <tr>
+                            <th class="text-muted">Wastage ({{ number_format($order->wastage_percent, 2) }}%):</th>
+                            <td class="text-end">₹{{ number_format($order->wastage_amount, 2) }}</td>
+                        </tr>
+                    @endif
                     <tr>
                         <th class="text-muted">Estimated Making Charges:</th>
                         <td class="text-end">₹{{ number_format($order->estimated_making_charges, 2) }}</td>
                     </tr>
+                    @if((float)$order->estimated_stone_charges > 0)
+                        <tr>
+                            <th class="text-muted">Estimated Stone Charges:</th>
+                            <td class="text-end">₹{{ number_format($order->estimated_stone_charges, 2) }}</td>
+                        </tr>
+                    @endif
+                    @if((float)$order->estimated_other_charges > 0)
+                        <tr>
+                            <th class="text-muted">Other Charges:</th>
+                            <td class="text-end">₹{{ number_format($order->estimated_other_charges, 2) }}</td>
+                        </tr>
+                    @endif
                     <tr>
                         <th class="fw-bold text-dark">Estimated Total Amount:</th>
                         <td class="text-end fw-bold text-primary">₹{{ number_format($order->estimated_total_amount, 2) }}</td>

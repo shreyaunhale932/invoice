@@ -393,10 +393,9 @@ class HomeController extends Controller
 
     }
 
-    public function dashboard()
- {
-        return view( 'SuperAdmin/dashboard' );
-
+    public function dashboard(Request $request)
+    {
+        return app(SuperAdminController::class)->dashboard($request);
     }
     public function saaslogin()
     {

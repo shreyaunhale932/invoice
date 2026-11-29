@@ -243,6 +243,24 @@
                                             <span class="fs-5 fw-bold text-dark">{{ number_format($order->expected_gross_weight, 3) }} g</span>
                                         </div>
                                     </div>
+                                    @if((float)$order->wastage_percent > 0 || (float)$order->wastage_weight > 0)
+                                        <div class="col-6">
+                                            <div class="bg-light p-2 rounded">
+                                                <span class="text-muted small d-block">Wastage ({{ number_format($order->wastage_percent, 2) }}%):</span>
+                                                <span class="fw-bold text-dark">{{ number_format($order->wastage_weight, 3) }} g</span>
+                                                <small class="text-muted">(₹{{ number_format($order->wastage_amount, 2) }})</small>
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if((float)$order->stone_weight > 0 || (int)$order->stone_pieces > 0)
+                                        <div class="col-6">
+                                            <div class="bg-light p-2 rounded">
+                                                <span class="text-muted small d-block">Stones Summary:</span>
+                                                <span class="fw-bold text-dark">{{ number_format($order->stone_weight, 3) }} g</span>
+                                                <small class="text-muted">({{ $order->stone_pieces }} pcs)</small>
+                                            </div>
+                                        </div>
+                                    @endif
                                     @if($order->size)
                                         <div class="col-12">
                                             <div class="bg-light p-2 rounded">
@@ -254,6 +272,38 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if(!empty($order->stone_details))
+                            <div class="mt-3 mb-3">
+                                <h6 class="fw-bold text-primary mb-2"><i class="fa fa-shapes me-1"></i>Stone / Diamond Details</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Stone</th>
+                                                <th class="text-end">Pcs</th>
+                                                <th class="text-end">Weight</th>
+                                                <th class="text-end">Rate</th>
+                                                <th class="text-end">Amount</th>
+                                                <th>Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($order->stone_details as $st)
+                                                <tr>
+                                                    <td class="fw-semibold">{{ $st['name'] ?? '-' }}</td>
+                                                    <td class="text-end">{{ $st['pieces'] ?? 0 }}</td>
+                                                    <td class="text-end">{{ number_format((float)($st['weight'] ?? 0), 3) }} {{ $st['unit'] ?? 'ct' }}</td>
+                                                    <td class="text-end">₹{{ number_format((float)($st['rate'] ?? 0), 2) }}</td>
+                                                    <td class="text-end fw-bold">₹{{ number_format((float)($st['amount'] ?? 0), 2) }}</td>
+                                                    <td class="small text-muted">{{ $st['remarks'] ?? '-' }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        @endif
 
                         @if($order->specifications)
                             <div class="alert alert-light border mb-0">
@@ -472,13 +522,25 @@
                             <span class="text-muted">Estimated Metal Rate:</span>
                             <span class="fw-bold">₹{{ number_format($order->estimated_rate, 2) }} /g</span>
                         </div>
+                        @if((float)$order->wastage_amount > 0 || (float)$order->wastage_percent > 0)
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted">Wastage ({{ number_format($order->wastage_percent, 2) }}% / {{ number_format($order->wastage_weight, 3) }}g):</span>
+                                <span class="fw-bold">₹{{ number_format($order->wastage_amount, 2) }}</span>
+                            </div>
+                        @endif
                         <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
                             <span class="text-muted">Estimated Making Charges:</span>
                             <span class="fw-bold">₹{{ number_format($order->estimated_making_charges, 2) }}</span>
                         </div>
+                        @if((float)$order->estimated_stone_charges > 0)
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted">Estimated Stone Charges:</span>
+                                <span class="fw-bold">₹{{ number_format($order->estimated_stone_charges, 2) }}</span>
+                            </div>
+                        @endif
                         @if($order->estimated_other_charges > 0)
                             <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                                <span class="text-muted">Other / Stone Charges:</span>
+                                <span class="text-muted">Other Charges:</span>
                                 <span class="fw-bold">₹{{ number_format($order->estimated_other_charges, 2) }}</span>
                             </div>
                         @endif

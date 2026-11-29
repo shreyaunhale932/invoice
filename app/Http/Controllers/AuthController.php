@@ -97,13 +97,17 @@ class AuthController extends Controller
                 }
             }
 
+            $redirectUrl = $admin->hasCompletedProfile()
+                ? url('/admin/dashboard')
+                : route('admin.complete-profile');
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'redirect' => url('/admin/dashboard'),
+                    'redirect' => $redirectUrl,
                 ]);
             }
-            return redirect('/admin/dashboard');
+            return redirect($redirectUrl);
         }
 
         if ($request->ajax()) {
@@ -118,6 +122,8 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        Auth::guard('admin')->logout();
+        Auth::guard('web')->logout();
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

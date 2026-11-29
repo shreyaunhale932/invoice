@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\Rule;
+use App\Models\Admin;
 use App\Models\BusinessDetail;
 use App\Models\BankDetails;
+use App\Models\Firm;
 use Intervention\Image\Facades\Image as ResizeImage;
 
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +17,109 @@ use Intervention\Image\Laravel\Facades\Image;
 
 class AdminController extends Controller
 {
+    public function showCompleteProfile()
+    {
+        $admin = Auth::guard('admin')->user();
+
+        if (!$admin) {
+            return redirect()->route('login');
+        }
+
+        if ($admin->hasCompletedProfile()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        $states = array_keys(Admin::indianStateCodes());
+
+        return view('Pages.Authentication.complete-profile', compact('admin', 'states'));
+    }
+
+    public function storeCompleteProfile(Request $request)
+    {
+        $admin = Auth::guard('admin')->user();
+
+        if (!$admin) {
+            return redirect()->route('login');
+        }
+
+        $stateCodes = Admin::indianStateCodes();
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'company' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string|max:500',
+            'city' => 'required|string|max:100',
+            'state' => ['required', 'string', Rule::in(array_keys($stateCodes))],
+            'pincode' => 'required|string|max:10',
+            'gstin' => 'nullable|string|max:15',
+        ]);
+
+        $gstin = !empty($validated['gstin']) ? strtoupper(trim($validated['gstin'])) : null;
+        $stateCode = $stateCodes[$validated['state']] ?? null;
+
+        $admin->update([
+            'name' => trim($validated['name']),
+            'company' => trim($validated['company']),
+            'phone' => trim($validated['phone']),
+            'address' => trim($validated['address']),
+            'city' => trim($validated['city']),
+            'state' => $validated['state'],
+            'state_code' => $stateCode,
+            'pincode' => trim($validated['pincode']),
+            'gstin' => $gstin,
+            'is_profile_completed' => true,
+        ]);
+
+        // Sync details to tenant's default firm and business_details
+        try {
+            $firm = Firm::where('is_default', true)->first() ?? Firm::first();
+            if ($firm) {
+                $firmData = [
+                    'name' => trim($validated['company']),
+                    'email' => $admin->email,
+                    'phone' => trim($validated['phone']),
+                    'address' => trim($validated['address']),
+                    'country' => 'India',
+                    'state' => $validated['state'],
+                    'city' => trim($validated['city']),
+                    'postalcode' => trim($validated['pincode']),
+                ];
+                if ($gstin) {
+                    $firmData['gstin'] = $gstin;
+                }
+                $firm->update($firmData);
+
+                if (!Session::has('selected_firm_id')) {
+                    Session::put('selected_firm_id', $firm->id);
+                    Session::put('selected_firm_name', $firm->name);
+                } else {
+                    Session::put('selected_firm_name', $firm->name);
+                }
+            }
+
+            BusinessDetail::updateOrCreate(
+                ['user_id' => $admin->id],
+                [
+                    'business_name' => trim($validated['company']),
+                    'gstin' => $gstin,
+                    'address' => trim($validated['address']),
+                    'country' => 'India',
+                    'state' => $validated['state'],
+                    'city' => trim($validated['city']),
+                    'postalcode' => trim($validated['pincode']),
+                    'contact_number' => trim($validated['phone']),
+                    'email' => $admin->email,
+                ]
+            );
+        } catch (\Throwable $e) {
+            // Do not block onboarding completion if tenant sync encounters an optional table difference
+        }
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'Profile completed successfully! Welcome to JewelERP.');
+    }
+
     public function dashboard(\Illuminate\Http\Request $request)
     {
         $user = Auth::guard('admin')->user();

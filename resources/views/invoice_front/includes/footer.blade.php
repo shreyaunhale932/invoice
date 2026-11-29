@@ -670,7 +670,8 @@
                                         <i class="bi bi-telephone-fill"></i>
                                         <input type="tel"
                                             name="phone"
-                                            placeholder="Phone Number">
+                                            placeholder="Phone Number"
+                                            required>
                                     </div>
 
                                     <!-- Company -->

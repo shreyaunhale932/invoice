@@ -119,6 +119,7 @@
         'lock-screen',
         'login',
         'register',
+        'admin.complete-profile',
     ]))
     <div class="main-wrapper">
 @endif
@@ -140,7 +141,7 @@
 @if (Route::is(['index-five']))
     <div class="main-wrapper container">
 @endif
-@if (Route::is(['forgot-password', 'lock-screen', 'login', 'register']))
+@if (Route::is(['forgot-password', 'lock-screen', 'login', 'register', 'admin.complete-profile']))
     <div class="main-wrapper login-body">
 @endif
 @if (
@@ -150,6 +151,7 @@
         'pay-online',
         'login',
         'register',
+        'admin.complete-profile',
         'saas-login',
         'invoice-subscription',
         'saas-register',
@@ -178,6 +180,7 @@
         'pay-online',
         'login',
         'register',
+        'admin.complete-profile',
         'saas-login',
         'invoice-subscription',
         'saas-register',
@@ -224,7 +227,7 @@
         'pay-online',
         'login',
         'register',
-        'saas-login',
+        'admin.complete-profile',
         'invoice-subscription',
         'saas-register',
         'forgot-password',

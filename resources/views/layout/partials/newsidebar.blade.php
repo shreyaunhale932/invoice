@@ -3,7 +3,7 @@
     <!-- Sidebar Logo Header -->
     <div class="sidebar-new-logo">
         <a
-            href="{{ Auth::check() && Auth::user()->role === 'superadmin' ? url('dashboard') : route('admin.dashboard') }}">
+            href="{{ Auth::check() && Auth::user()->role === 'superadmin' ? route('superadmin.dashboard') : route('admin.dashboard') }}">
             <img src="{{ asset('/assets/img/logo.png') }}" class="img-fluid logo-main-new" alt="Logo"
                 style="max-height: 40px;">
             <img src="{{ asset('/assets/img/logo-small.png') }}" class="img-fluid logo-small-new" alt="Logo"
@@ -16,8 +16,8 @@
         @if (Auth::check() && Auth::user()->role === 'superadmin')
         <!-- Super Admin Group -->
         <ul class="sidebar-new-menu">
-            <li class="{{ Request::is('dashboard') ? 'active' : '' }}">
-                <a href="{{ url('dashboard') }}">
+            <li class="{{ Request::routeIs('superadmin.dashboard', 'dashboard') ? 'active' : '' }}">
+                <a href="{{ route('superadmin.dashboard') }}">
                     <i class="fe fe-grid"></i>
                     <span>Dashboard</span>
                 </a>
@@ -26,18 +26,18 @@
 
         <div class="menu-section-title">User Management</div>
         <ul class="sidebar-new-menu">
-            <li class="{{ Request::is('createAdmin') ? 'active' : '' }}">
-                <a href="{{ url('createAdmin') }}">
+            <li class="{{ Request::routeIs('superadmin.customers', 'createAdmin') ? 'active' : '' }}">
+                <a href="{{ route('superadmin.customers') }}">
                     <i class="fe fe-users"></i>
-                    <span>Users</span>
+                    <span>Customer Management</span>
                 </a>
             </li>
         </ul>
         <ul class="sidebar-new-menu">
-            <li class="{{ Request::is('visitor*') ? 'active' : '' }}">
-                <a href="{{ route('visitor') }}">
+            <li class="{{ Request::routeIs('superadmin.leads', 'visitor', 'superadmin.demo-requests') ? 'active' : '' }}">
+                <a href="{{ route('superadmin.leads') }}">
                     <i class="fe fe-globe"></i>
-                    <span>Visitors</span>
+                    <span>Leads &amp; Enquiries</span>
                 </a>
             </li>
         </ul>
@@ -59,10 +59,10 @@
             </li>
         </ul>
         <ul class="sidebar-new-menu">
-            <li class="{{ Request::is('demo-requests*') ? 'active' : '' }}">
-                <a href="{{ route('superadmin.demo-requests') }}">
-                    <i class="fe fe-monitor"></i>
-                    <span>Demo Requests</span>
+            <li class="{{ Request::routeIs('superadmin.website-cms') ? 'active' : '' }}">
+                <a href="{{ route('superadmin.website-cms') }}">
+                    <i class="fe fe-layout"></i>
+                    <span>Website CMS Overview</span>
                 </a>
             </li>
         </ul>
@@ -507,6 +507,12 @@
         <!-- Settings Section for Admin -->
         <div class="menu-section-title">Settings</div>
         <ul class="sidebar-new-menu">
+            <li class="{{ Request::routeIs('admin.subscription.*') || Request::is('plan-subscription*') ? 'active' : '' }}">
+                <a href="{{ route('admin.subscription.index') }}">
+                    <i class="fe fe-credit-card"></i>
+                    <span>Billing &amp; Pricing</span>
+                </a>
+            </li>
             <li>
                 <a href="{{ route('logout') }}">
                     <i class="fe fe-power text-danger"></i>

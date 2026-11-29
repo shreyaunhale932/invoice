@@ -42,7 +42,7 @@ class RegistrationController extends Controller
             'email' => 'required|email|unique:landlord.admins,email',
             'username' => 'required|string|max:255|unique:landlord.admins,username',
             'company' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'required|string|max:20',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
@@ -127,6 +127,11 @@ class RegistrationController extends Controller
                 ? $pendingData['name']
                 : trim(($pendingData['first_name'] ?? '') . ' ' . ($pendingData['last_name'] ?? ''));
 
+            $city = trim((string) ($pendingData['city'] ?? '')) ?: null;
+            $state = trim((string) ($pendingData['state'] ?? '')) ?: null;
+            $stateCodes = Admin::indianStateCodes();
+            $stateCode = $state ? ($stateCodes[$state] ?? null) : null;
+
             $admin = Admin::create([
                 'name' => $adminName,
                 'username' => $pendingData['username'],
@@ -134,14 +139,16 @@ class RegistrationController extends Controller
                 'phone' => $pendingData['phone'] ?? null,
                 'company' => $pendingData['company'],
                 'address' => $pendingData['address'] ?? null,
-                'city' => $pendingData['city'] ?? null,
-                'state' => $pendingData['state'] ?? null,
+                'city' => $city,
+                'state' => $state,
+                'state_code' => $stateCode,
                 'pincode' => $pendingData['pincode'] ?? null,
                 'password' => $pendingData['password'],
                 'status' => 'active',
                 'otp' => null,
                 'otp_expiry' => null,
                 'verification_status' => 'verified',
+                'is_profile_completed' => !empty($city) && !empty($state),
             ]);
 
             // Create tenant database

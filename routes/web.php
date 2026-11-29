@@ -99,6 +99,21 @@ Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 // Super Admin can add Admins
 Route::middleware(['auth.check', 'checkUserRole:superadmin'])->group(function () {
     Route::get('/superadmin/dashboard', [SuperAdminController::class, 'dashboard'])->name('superadmin.dashboard');
+    Route::get('/superadmin/customers', [SuperAdminController::class, 'customers'])->name('superadmin.customers');
+    Route::get('/superadmin/orders', [SuperAdminController::class, 'orders'])->name('superadmin.orders');
+    Route::get('/superadmin/subscribers', [SuperAdminController::class, 'subscribers'])->name('superadmin.subscribers');
+    Route::get('/superadmin/plans', [SuperAdminController::class, 'plans'])->name('superadmin.plans');
+    Route::get('/superadmin/coupons', [SuperAdminController::class, 'coupons'])->name('superadmin.coupons');
+    Route::get('/superadmin/leads', [SuperAdminController::class, 'leads'])->name('superadmin.leads');
+    Route::get('/superadmin/support-tickets', [SuperAdminController::class, 'supportTickets'])->name('superadmin.support-tickets');
+    Route::get('/superadmin/reports', [SuperAdminController::class, 'reports'])->name('superadmin.reports');
+    Route::get('/superadmin/website-cms', [SuperAdminController::class, 'websiteCms'])->name('superadmin.website-cms');
+    Route::get('/superadmin/notifications', [SuperAdminController::class, 'notifications'])->name('superadmin.notifications');
+    Route::get('/superadmin/activity-logs', [SuperAdminController::class, 'activityLogs'])->name('superadmin.activity-logs');
+    Route::get('/superadmin/admin-team', [SuperAdminController::class, 'adminTeam'])->name('superadmin.admin-team');
+    Route::get('/superadmin/staff-users', [SuperAdminController::class, 'staffUsers'])->name('superadmin.staff-users');
+    Route::get('/superadmin/settings', [SuperAdminController::class, 'settingsPage'])->name('superadmin.settings');
+
     Route::get('/createAdmin', [SuperAdminController::class, 'createAdmin'])->name('createAdmin');
     Route::post('/admin/store', [SuperAdminController::class, 'storeAdmin'])->name('admin.store');
     Route::put('/superadmin/admin/update/{id}', [SuperAdminController::class, 'updateAdmin'])->name('admin.update');
@@ -149,8 +164,14 @@ Route::middleware(['auth.check', 'checkUserRole:superadmin'])->group(function ()
     Route::put('/cms/pricing/comparison-settings', [\App\Http\Controllers\CmsPricingController::class, 'updateComparisonSettings'])->name('superadmin.cms.pricing.comparison.update');
 });
 
-// Admin Routes with Firm Management
+// First-Time Login Profile Completion Routes
 Route::middleware(['auth:admin', 'tenant'])->group(function () {
+    Route::get('/complete-profile', [AdminController::class, 'showCompleteProfile'])->name('admin.complete-profile');
+    Route::post('/complete-profile', [AdminController::class, 'storeCompleteProfile'])->name('admin.complete-profile.store');
+});
+
+// Admin Routes with Firm Management
+Route::middleware(['auth:admin', 'tenant', 'profile.completed'])->group(function () {
     Route::get('/firms/select', [\App\Http\Controllers\FirmController::class, 'select'])->name('firms.select');
     Route::post('/firms/switch', [\App\Http\Controllers\FirmController::class, 'switch'])->name('firms.switch');
     Route::resource('firms', \App\Http\Controllers\FirmController::class);
@@ -160,7 +181,7 @@ Route::match(['GET', 'POST'], '/admin/subscription/return', function () {
         ->with('success', 'Cashfree subscription authorization completed. Your subscription status will be updated shortly.');
 })->name('admin.subscription.return');
 // Admin can add Clients (Now with Firm Isolation)
-Route::middleware(['auth:admin', 'tenant', 'firm'])->group(function () {
+Route::middleware(['auth:admin', 'tenant', 'profile.completed', 'firm'])->group(function () {
     // Expense Routes
     Route::get('/expenses', [\App\Http\Controllers\ExpenseController::class, 'index'])->name('expenses.index');
     Route::get('/expenses/create', [\App\Http\Controllers\ExpenseController::class, 'create'])->name('expenses.create');
@@ -210,6 +231,7 @@ Route::middleware(['auth:admin', 'tenant', 'firm'])->group(function () {
 
     // Customer Order Management & Karigar Workflow Routes
     Route::get('/orders', [CustomerOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/metal-rate', [CustomerOrderController::class, 'getMetalRate'])->name('orders.metal-rate');
     Route::get('/orders/create', [CustomerOrderController::class, 'create'])->name('orders.create');
     Route::post('/orders', [CustomerOrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{id}', [CustomerOrderController::class, 'show'])->name('orders.show');
@@ -391,6 +413,8 @@ Route::post('/sell-invoice/send-whatsapp/{id}', [SellInvoiceController::class, '
   Route::post('/subscription/create', [\App\Http\Controllers\Admin\SubscriptionController::class,'create'])->name('admin.subscription.create'); 
 Route::get('/subscription/verify/{id}',[\App\Http\Controllers\Admin\SubscriptionController::class, 'verify'])->name('admin.subscription.verify');
 Route::get('/plan-subscription', [\App\Http\Controllers\Admin\SubscriptionController::class,'index'])->name('admin.subscription.index');
+Route::get('/plan-subscription/plans', [\App\Http\Controllers\Admin\SubscriptionController::class, 'plans'])->name('admin.subscription.plans');
+Route::get('/plan-subscription/invoices/{invoice}/download', [\App\Http\Controllers\Admin\SubscriptionController::class, 'downloadInvoice'])->name('admin.subscription.invoice.download');
 
 // Invoice Template Routes
     Route::get(

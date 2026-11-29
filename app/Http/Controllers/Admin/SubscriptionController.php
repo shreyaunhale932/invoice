@@ -4,19 +4,152 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminSubscription;
+use App\Models\SubscriptionInvoice;
+use App\Models\SubscriptionPayment;
 use App\Services\CashfreeSubscriptionService;
+use App\Services\SubscriptionInvoiceService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
 class SubscriptionController extends Controller
 {
+    private function planCatalog(): array
+    {
+        return [
+            'basic' => [
+                'key' => 'basic',
+                'name' => 'Basic',
+                'subtitle' => 'FOR SMALL STORES',
+                'is_popular' => false,
+                'description' => 'Essential billing and inventory tools to run your jewellery store with confidence.',
+                'stores' => '1 Store',
+                'users' => '5 Users',
+                'trial_text' => '13 days free · Cancel anytime',
+                'monthly' => [
+                    'name' => 'Basic Monthly',
+                    'amount' => 2950,
+                    'base_amount' => 2500,
+                    'cut_price' => 3500,
+                    'discount_badge' => 'SAVE 15%',
+                    'billing_note' => 'Billed monthly (incl. 18% GST)',
+                ],
+                'yearly' => [
+                    'name' => 'Basic Yearly',
+                    'amount' => 35400,
+                    'base_amount' => 30000,
+                    'monthly_equivalent' => 2500,
+                    'cut_price' => 3500,
+                    'discount_badge' => 'SAVE 29%',
+                    'billing_note' => 'Billed annually · ₹35,400/yr incl. GST',
+                ],
+                'features' => [
+                    'Create and manage invoices',
+                    'Basic inventory tracking',
+                    'GST-ready invoices',
+                    'Multi-user access',
+                    'Customer management',
+                    'Gold & silver rate entry',
+                    'WhatsApp bill sharing',
+                    'Daily sales summary',
+                    'Purchase Management',
+                ],
+            ],
+            'pro' => [
+                'key' => 'pro',
+                'name' => 'Pro',
+                'subtitle' => "FOR GROWING\nBUSINESSES",
+                'is_popular' => true,
+                'popular_badge' => 'MOST POPULAR',
+                'description' => 'Faster billing, smart automation, and better control as your business grows.',
+                'stores' => '5 Stores',
+                'users' => '30 Users',
+                'trial_text' => '13 days free · Cancel anytime',
+                'monthly' => [
+                    'name' => 'Pro Monthly',
+                    'amount' => 4956,
+                    'base_amount' => 4200,
+                    'cut_price' => 5999,
+                    'discount_badge' => 'SAVE 30%',
+                    'billing_note' => 'Billed monthly (incl. 18% GST)',
+                ],
+                'yearly' => [
+                    'name' => 'Pro Yearly',
+                    'amount' => 58646,
+                    'base_amount' => 49700,
+                    'monthly_equivalent' => 4142,
+                    'cut_price' => 5999,
+                    'discount_badge' => 'SAVE 31%',
+                    'billing_note' => 'Billed annually · ₹58,646/yr incl. GST',
+                ],
+                'features' => [
+                    'Everything in Basic',
+                    'Advanced inventory tracking',
+                    'Low stock alerts',
+                    'Customer purchase history',
+                ],
+                'feature_icon' => 'bi-check2-circle',
+            ],
+            'premium' => [
+                'key' => 'premium',
+                'name' => 'Premium',
+                'subtitle' => "FOR ESTABLISHED\nTEAMS",
+                'is_popular' => false,
+                'description' => 'Complete operational control with powerful reporting and priority assistance.',
+                'stores' => '20 Stores',
+                'users' => '100 Users',
+                'trial_text' => '13 days free · Cancel anytime',
+                'monthly' => [
+                    'name' => 'Premium Monthly',
+                    'amount' => 7351.40,
+                    'base_amount' => 6230,
+                    'cut_price' => 8999,
+                    'discount_badge' => 'SAVE 31%',
+                    'billing_note' => 'Billed monthly (incl. 18% GST)',
+                ],
+                'yearly' => [
+                    'name' => 'Premium Yearly',
+                    'amount' => 81774,
+                    'base_amount' => 69300,
+                    'monthly_equivalent' => 5775,
+                    'cut_price' => 8999,
+                    'discount_badge' => 'SAVE 36%',
+                    'billing_note' => 'Billed annually · ₹81,774/yr incl. GST',
+                ],
+                'features' => [
+                    'Everything in Pro',
+                    'Advanced reports & analysis',
+                    'Excel & PDF exports',
+                    'Priority support',
+                    'Monthly business review',
+                ],
+            ],
+        ];
+    }
+
+    private function resolvePlanKey(?AdminSubscription $subscription): ?string
+    {
+        if (!$subscription || !$subscription->plan_name) {
+            return null;
+        }
+
+        $name = strtolower($subscription->plan_name);
+        foreach (['basic', 'pro', 'premium'] as $key) {
+            if (str_contains($name, $key)) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
 
     public function create(Request $request, CashfreeSubscriptionService $cashfree)
     {
         $request->validate([
-           'plan_type' => 'required|in:basic,pro,premium',
+            'plan_type' => 'required|in:basic,pro,premium',
             'billing_cycle' => 'required|in:monthly,yearly',
         ]);
 
@@ -43,24 +176,8 @@ class SubscriptionController extends Controller
 
         $planType = $request->plan_type;
         $billingCycle = $request->billing_cycle;
-
-        // GST-inclusive plan amounts
-       $plans = [
-    'basic' => [
-        'monthly' => ['name' => 'Basic Monthly', 'amount' => 2950],
-        'yearly'  => ['name' => 'Basic Yearly', 'amount' => 35400],
-    ],
-    'pro' => [
-        'monthly' => ['name' => 'Pro Monthly', 'amount' => 4956],
-        'yearly'  => ['name' => 'Pro Yearly', 'amount' => 58646],
-    ],
-    'premium' => [
-        'monthly' => ['name' => 'Premium Monthly', 'amount' => 7351.40],
-        'yearly'  => ['name' => 'Premium Yearly', 'amount' => 81774],
-    ],
-];
-
-        $plan = $plans[$planType][$billingCycle] ?? null;
+        $catalog = $this->planCatalog();
+        $plan = $catalog[$planType][$billingCycle] ?? null;
 
         $planId = config("cashfree.plans.{$planType}.{$billingCycle}");
 
@@ -101,7 +218,7 @@ class SubscriptionController extends Controller
                 'subscription_session_id' => $response['subscription_session_id'] ?? null,
                 'cashfree_status' => $response['subscription_status'] ?? null,
                 'authorization_status' =>
-                $response['authorization_details']['authorization_status'] ?? null,
+                    $response['authorization_details']['authorization_status'] ?? null,
                 'next_schedule_date' => $response['next_schedule_date'] ?? null,
             ]);
 
@@ -110,7 +227,7 @@ class SubscriptionController extends Controller
                 'message' => 'Subscription created successfully.',
                 'subscription_id' => $subscription->id,
                 'subscription_session_id' =>
-                $response['subscription_session_id'] ?? null,
+                    $response['subscription_session_id'] ?? null,
                 'cashfree_status' => $response['subscription_status'] ?? null,
             ]);
         } catch (Throwable $e) {
@@ -126,7 +243,6 @@ class SubscriptionController extends Controller
             ], 500);
         }
     }
-
 
     public function verify($id, CashfreeSubscriptionService $cashfree)
     {
@@ -169,7 +285,7 @@ class SubscriptionController extends Controller
                 'local_status' => $subscription->fresh()->status,
                 'message' => 'Subscription status verified.',
             ]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
 
             return response()->json([
@@ -188,6 +304,92 @@ class SubscriptionController extends Controller
             ->latest('id')
             ->first();
 
-        return view('subscription.index', compact('activeSubscription'));
+        $summary = null;
+
+        if ($activeSubscription) {
+            $cycle = strtolower((string) ($activeSubscription->billing_cycle ?: 'monthly'));
+            $isYearly = $cycle === 'yearly';
+
+            $purchaseDate = $activeSubscription->started_at ?? $activeSubscription->created_at ?? Carbon::now();
+            $expiryDate = $activeSubscription->ends_at
+                ?? $activeSubscription->next_schedule_date
+                ?? ($isYearly ? $purchaseDate->copy()->addYear() : $purchaseDate->copy()->addMonth());
+
+            $totalDays = max(1, (int) $purchaseDate->copy()->startOfDay()->diffInDays($expiryDate->copy()->startOfDay(), false));
+            $daysRemaining = max(0, (int) Carbon::now()->startOfDay()->diffInDays($expiryDate->copy()->startOfDay(), false));
+            $elapsedDays = max(0, $totalDays - $daysRemaining);
+            $progressPercent = (int) min(100, max(5, round(($elapsedDays / $totalDays) * 100)));
+
+            $renewalTotal = (float) $activeSubscription->amount;
+            $renewalBase = round($renewalTotal / 1.18, 2);
+            $renewalGst = round($renewalTotal - $renewalBase, 2);
+            $displayMonthly = $isYearly ? round($renewalBase / 12, 0) : round($renewalBase, 0);
+
+            $planKey = $this->resolvePlanKey($activeSubscription);
+            $shortName = $planKey ? ucfirst($planKey) : $activeSubscription->plan_name;
+
+            $summary = [
+                'plan_title' => str_contains(strtolower($activeSubscription->plan_name), 'plan')
+                    ? $activeSubscription->plan_name
+                    : ($shortName . ' Plan'),
+                'plan_short' => $shortName,
+                'plan_key' => $planKey,
+                'billing_cycle' => $cycle,
+                'billing_cycle_label' => $isYearly ? 'Yearly' : 'Monthly',
+                'billing_period_text' => $isYearly ? 'Yearly billing' : 'Monthly billing',
+                'duration_label' => $isYearly ? '12 months' : '1 month',
+                'display_monthly' => $displayMonthly,
+                'renewal_base' => $renewalBase,
+                'renewal_gst' => $renewalGst,
+                'renewal_total' => $renewalTotal,
+                'purchase_date' => $purchaseDate->format('d M Y'),
+                'expiry_date' => $expiryDate->format('d M Y'),
+                'days_remaining' => $daysRemaining,
+                'progress_percent' => $progressPercent,
+            ];
+        }
+
+        $payments = SubscriptionPayment::with(['subscription', 'invoice'])
+            ->whereHas('subscription', function ($query) use ($admin) {
+                $query->where('admin_id', $admin->id);
+            })
+            ->latest('id')
+            ->get();
+
+        return view('subscription.index', compact('activeSubscription', 'summary', 'payments'));
+    }
+
+    public function plans()
+    {
+        $admin = Auth::guard('admin')->user();
+
+        $activeSubscription = AdminSubscription::where('admin_id', $admin->id)
+            ->where('status', 'active')
+            ->latest('id')
+            ->first();
+
+        $activePlanKey = $this->resolvePlanKey($activeSubscription);
+        $activeCycle = $activeSubscription ? strtolower((string) $activeSubscription->billing_cycle) : null;
+        $plans = $this->planCatalog();
+
+        return view('subscription.plans', compact('activeSubscription', 'activePlanKey', 'activeCycle', 'plans'));
+    }
+
+    public function downloadInvoice(SubscriptionInvoice $invoice, SubscriptionInvoiceService $invoiceService)
+    {
+        $admin = Auth::guard('admin')->user();
+        $invoice->load('subscription');
+
+        if (!$invoice->subscription || (int) $invoice->subscription->admin_id !== (int) $admin->id) {
+            abort(403, 'Unauthorized invoice access.');
+        }
+
+        if (!$invoice->pdf_path || !Storage::disk('local')->exists($invoice->pdf_path)) {
+            $invoice = $invoiceService->generatePdf($invoice);
+        }
+
+        $filename = str_replace('/', '_', $invoice->invoice_number) . '.pdf';
+
+        return Storage::disk('local')->download($invoice->pdf_path, $filename);
     }
 }

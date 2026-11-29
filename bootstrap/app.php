@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'checkUserRole' => CheckUserRole::class, // ✅ Register custom middleware
             'tenant' => \App\Http\Middleware\TenantMiddleware::class, // ✅ Register Tenant Middleware
             'firm' => \App\Http\Middleware\FirmMiddleware::class, // ✅ Register Firm Middleware
+            'profile.completed' => \App\Http\Middleware\EnsureAdminProfileCompleted::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

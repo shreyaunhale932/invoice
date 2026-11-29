@@ -1,0 +1,927 @@
+/* Scoped Billing & Pricing Admin Panel Styles (adapted from admin-panel design) */
+
+.admin-billing-shell {
+    --blue: #073da0;
+    --text: #18233e;
+    --muted: #8792aa;
+    --line: #e9edf5;
+    color: var(--text);
+    font-family: 'Inter', 'Poppins', Arial, Helvetica, sans-serif;
+}
+
+.admin-billing-shell .billing-page {
+    margin-left: 0;
+    padding: 28px 32px;
+}
+
+.admin-billing-shell .page-header {
+    margin-bottom: 18px;
+}
+
+.admin-billing-shell .eyebrow {
+    display: block;
+    color: #063ca0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .35px;
+    margin-bottom: 6px;
+}
+
+.admin-billing-shell .page-header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -.3px;
+    color: var(--text);
+}
+
+.admin-billing-shell .page-header p {
+    margin: 8px 0 0;
+    color: #8a94ad;
+    font-size: 15px;
+}
+
+.admin-billing-shell .pricing-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.admin-billing-shell .page-header-copy {
+    min-width: 0;
+}
+
+.admin-billing-shell .pricing-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.admin-billing-shell .billing-cycle-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid #e5e9f2;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.admin-billing-shell .billing-cycle-button {
+    min-height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #68748e;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.admin-billing-shell .billing-cycle-button.active {
+    background: var(--blue);
+    color: #fff;
+}
+
+.admin-billing-shell .pricing-close-button {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #e5e9f2;
+    border-radius: 7px;
+    background: #fff;
+    color: #68748e;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.admin-billing-shell .pricing-close-button:hover {
+    background: #f4f6fb;
+    color: var(--text);
+}
+
+/* SUBSCRIPTION CARDS */
+
+.admin-billing-shell .subscription-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-billing-shell .subscription-card {
+    min-height: 123px;
+    padding: 25px;
+    background: #fff;
+    border: 0.8px solid #E1E4EE;
+    border-radius: 11px;
+    box-shadow: 0px 12px 30px 0px #1D23480F;
+}
+
+/* RENEWAL MODAL */
+
+.renewal-modal {
+    --blue: #073da0;
+}
+
+.renewal-modal .modal-content {
+    overflow: hidden;
+    border: 1px solid #e8ebf3;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgba(24, 35, 62, .18);
+}
+
+.renewal-modal .modal-header {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 16px 13px;
+    border-bottom: 1px solid #edf0f6;
+}
+
+.renewal-modal .renewal-modal-heading {
+    min-width: 0;
+}
+
+.renewal-modal .renewal-eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .45px;
+}
+
+.renewal-modal .modal-title {
+    margin: 0;
+    color: #18233e;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.renewal-modal .renewal-modal-heading p {
+    margin: 4px 0 0;
+    color: #8792aa;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.renewal-modal .renewal-close {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    margin-left: auto;
+    border: 1px solid #e5e9f2;
+    border-radius: 5px;
+    background: #fff;
+    color: #65718a;
+    font-size: 14px;
+}
+
+.renewal-modal .modal-body {
+    padding: 14px 16px 10px;
+}
+
+.renewal-modal .renewal-plans {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.renewal-modal .renewal-plan-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px;
+    border: 1px solid #e7eaf3;
+    border-radius: 8px;
+}
+
+.renewal-modal .renewal-plan-next {
+    border-color: #ded8ff;
+    background: #f8f6ff;
+}
+
+.renewal-modal .renewal-plan-card span,
+.renewal-modal .renewal-plan-card small {
+    color: #8792aa;
+    font-size: 14px;
+}
+
+.renewal-modal .renewal-plan-card strong {
+    color: #18233e;
+    font-size: 18px;
+}
+
+.renewal-modal .renewal-plan-arrow {
+    color: #344565;
+    font-size: 11px;
+    text-align: center;
+}
+
+.renewal-modal .renewal-summary-row {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #edf0f6;
+    color: #8792aa;
+    font-size: 14px;
+    padding: 6px;
+}
+
+.renewal-modal .renewal-summary-row strong {
+    flex: 0 0 auto;
+    color: #18233e;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.renewal-modal .renewal-total {
+    min-height: 29px;
+    border-bottom: 0;
+    font-size: 14px;
+}
+
+.renewal-modal .renewal-total strong {
+    color: var(--blue);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.renewal-modal .renewal-notice {
+    margin-top: 7px;
+    padding: 7px 9px;
+    border-radius: 5px;
+    background: #fff7e5;
+    color: #9a7c3d;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.renewal-modal .renewal-modal-footer {
+    gap: 7px;
+    padding: 9px 16px;
+    border-top: 1px solid #edf0f6;
+}
+
+.renewal-modal .renewal-cancel,
+.renewal-modal .renewal-confirm {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid #e5e9f2;
+    border-radius: 6px;
+    background: #fff;
+    color: #34415f;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.renewal-modal .renewal-confirm {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 4px 9px rgba(7, 61, 160, .2);
+}
+
+.admin-billing-shell .plan-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-billing-shell .plan-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: #eff2ff;
+    color: #1748ad;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.admin-billing-shell .plan-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.admin-billing-shell .small-label {
+    display: block;
+    color: #8b95ad;
+    font-size: 13px;
+}
+
+.admin-billing-shell .plan-details h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.admin-billing-shell .active-badge {
+    margin-left: auto;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: #e3f8ed;
+    color: #168c59;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.admin-billing-shell .active-badge.inactive {
+    background: #fff4e5;
+    color: #b76e00;
+}
+
+.admin-billing-shell .subscription-card .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.admin-billing-shell .subscription-card .plan-price strong {
+    font-size: 26px;
+    letter-spacing: -.6px;
+    color: var(--text);
+}
+
+.admin-billing-shell .subscription-card .plan-price span {
+    color: #8791a9;
+    font-size: 14px;
+}
+
+.admin-billing-shell .subscription-card .plan-price b {
+    color: #d9deeb;
+    font-size: 10px;
+    margin: 0 2px;
+}
+
+.admin-billing-shell .subscription-card .plan-price .billing-period {
+    color: #063ca0;
+    font-weight: 600;
+}
+
+.admin-billing-shell .plan-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-billing-shell .primary-button,
+.admin-billing-shell .secondary-button,
+.admin-billing-shell .view-all-button,
+.admin-billing-shell .download-button {
+    border: 1px solid #e5e9f2;
+    background: #fff;
+    color: #1b2c50;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 18px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.admin-billing-shell .primary-button {
+    background: #063ca0;
+    color: #fff;
+    border-color: #063ca0;
+    box-shadow: 0 3px 6px rgba(6, 60, 160, .2);
+}
+
+.admin-billing-shell .primary-button:hover {
+    background: #052e7d;
+    color: #fff;
+}
+
+.admin-billing-shell .secondary-button:hover,
+.admin-billing-shell .view-all-button:hover,
+.admin-billing-shell .download-button:hover {
+    background: #f6f8fc;
+    color: #063ca0;
+}
+
+/* BILLING CYCLE */
+
+.admin-billing-shell .cycle-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.admin-billing-shell .billing-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.admin-billing-shell .billing-info-grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-billing-shell .billing-info-grid strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.admin-billing-shell .days-remaining {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-billing-shell .days-remaining strong {
+    color: #063ca0;
+    font-size: 18px;
+}
+
+.admin-billing-shell .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0 6px;
+    font-size: 13px;
+    color: #8993aa;
+}
+
+.admin-billing-shell .progress-track {
+    height: 6px;
+    background: #e8ecf5;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.admin-billing-shell .progress-fill {
+    height: 100%;
+    background: #063ca0;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+/* INVOICE SECTION */
+
+.admin-billing-shell .invoice-section {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 22px;
+    box-shadow: 0 5px 12px rgba(25, 45, 90, .04);
+}
+
+.admin-billing-shell .invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.admin-billing-shell .invoice-header .eyebrow {
+    margin-bottom: 4px;
+}
+
+.admin-billing-shell .invoice-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.admin-billing-shell .invoice-header p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: #8a94ad;
+}
+
+.admin-billing-shell .view-all-button {
+    padding: 7px 14px;
+    font-size: 13px;
+}
+
+/* TABLE */
+
+.admin-billing-shell .invoice-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 0.8px solid #E6E8F0;
+    padding: 12px 15px;
+    margin-top: 18px;
+    border-radius: 11px;
+}
+
+.admin-billing-shell .invoice-table {
+    width: 100%;
+    min-width: 580px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-billing-shell .invoice-table thead {
+    background: #f7f8fc;
+}
+
+.admin-billing-shell .invoice-table th {
+    padding: 10px 10px;
+    font-size: 13px;
+    color: #7d879f;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-billing-shell .invoice-table td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #f0f2f7;
+    font-size: 14px;
+    color: #5a6580;
+    white-space: nowrap;
+}
+
+.admin-billing-shell .invoice-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-billing-shell .invoice-table tbody tr:hover {
+    background: #fafbfe;
+}
+
+.admin-billing-shell .invoice-number {
+    color: #1b2947 !important;
+    font-weight: 600;
+}
+
+/* PAYMENT STATUS */
+
+.admin-billing-shell .status-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-billing-shell .status-badge.paid {
+    background: #e4f8ee;
+    color: #168c59;
+}
+
+.admin-billing-shell .status-badge.failed {
+    background: #ffe8e8;
+    color: #d84c4c;
+}
+
+.admin-billing-shell .status-badge.pending {
+    background: #fff4e5;
+    color: #b76e00;
+}
+
+.admin-billing-shell .download-button {
+    padding: 6px 10px;
+    color: #063ca0;
+    font-size: 13px;
+}
+
+/* PRICING PLANS PAGE */
+
+.admin-billing-shell .pricing-container {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+    max-width: 1400px;
+    align-items: stretch;
+}
+
+.admin-billing-shell .pricing-card {
+    position: relative;
+    background: #f1f4fc;
+    border: 1px solid #dfe6f5;
+    border-radius: 15px;
+    padding: 28px 22px 24px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 22px rgba(20, 40, 80, 0.08);
+    transition: transform 0.2s ease;
+}
+
+.admin-billing-shell .pricing-card:hover {
+    transform: translateY(-3px);
+}
+
+.admin-billing-shell .plan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 70px;
+}
+
+.admin-billing-shell .plan-subtitle {
+    display: block;
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #71809e;
+    text-transform: uppercase;
+}
+
+.admin-billing-shell .plan-top h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #10213f;
+    margin: 6px 0 0;
+    letter-spacing: -0.5px;
+}
+
+.admin-billing-shell .discount-badge {
+    border: 1px solid #c5d4f4;
+    color: #073da0;
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-billing-shell .pricing-card .plan-price {
+    display: block;
+    margin: 12px 0 0;
+    padding: 10px 8px;
+    background: #f1f4fc;
+    border-radius: 0 5px 5px 0;
+}
+
+.admin-billing-shell .pricing-card .plan-price del {
+    display: block;
+    color: #9aa6bd;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.admin-billing-shell .price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.admin-billing-shell .price strong {
+    color: #10213f;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1.2px;
+    line-height: 1.1;
+}
+
+.admin-billing-shell .price span {
+    color: #7b89a5;
+    font-size: 14px;
+}
+
+.admin-billing-shell .pricing-card .plan-price small {
+    display: block;
+    color: #98a4bb;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.admin-billing-shell .plan-description {
+    color: #71809e;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 16px 0 12px;
+    min-height: 54px;
+}
+
+.admin-billing-shell .plan-limits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid #e5eaf5;
+    border-bottom: 1px solid #e5eaf5;
+    margin-bottom: 18px;
+}
+
+.admin-billing-shell .plan-limits div {
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-billing-shell .plan-limits div + div {
+    border-left: 1px solid #e5eaf5;
+    padding-left: 14px;
+}
+
+.admin-billing-shell .plan-limits span {
+    font-size: 12px;
+    color: #8b98b1;
+    font-weight: 500;
+}
+
+.admin-billing-shell .plan-limits strong {
+    font-size: 14px;
+    color: #10213f;
+    font-weight: 700;
+}
+
+.admin-billing-shell .plan-button {
+    width: 100%;
+    height: 43px;
+    border: 1px solid #073da0;
+    border-radius: 9px;
+    background: transparent;
+    color: #073da0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.admin-billing-shell .plan-button:hover:not(:disabled) {
+    background: #073da0;
+    color: #ffffff;
+}
+
+.admin-billing-shell .plan-button:disabled {
+    opacity: 0.85;
+    cursor: default;
+}
+
+.admin-billing-shell .plan-button i {
+    font-size: 13px;
+}
+
+.admin-billing-shell .trial-text {
+    color: #9aa6bd;
+    text-align: center;
+    font-size: 13px;
+    margin: 10px 0 0;
+}
+
+.admin-billing-shell .plan-divider {
+    height: 1px;
+    background: #e5eaf5;
+    margin: 20px 0;
+}
+
+.admin-billing-shell .pricing-card h4 {
+    color: #10213f;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 14px;
+}
+
+.admin-billing-shell .feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-billing-shell .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #344565;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.admin-billing-shell .feature-list li i {
+    color: #073da0;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.admin-billing-shell .popular-card {
+    border: 1.5px solid #073da0;
+    box-shadow: 0 15px 28px rgba(7, 61, 160, 0.15);
+}
+
+.admin-billing-shell .popular-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #073da0;
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+}
+
+.admin-billing-shell .current-button {
+    background: #073da0;
+    color: #ffffff;
+    box-shadow: 0 7px 12px rgba(7, 61, 160, 0.25);
+}
+
+.admin-billing-shell .current-button:hover:not(:disabled) {
+    background: #052e7d;
+}
+
+.admin-billing-shell .pro-features li i {
+    font-size: 15px;
+}
+
+.admin-billing-shell .enterprise-price {
+    margin-top: 34px;
+    margin-bottom: 22px;
+}
+
+.admin-billing-shell .enterprise-price h2 {
+    font-size: 22px;
+    color: #10213f;
+    margin: 0;
+    font-weight: 700;
+}
+
+.admin-billing-shell .enterprise-description {
+    margin-top: 12px;
+    min-height: 76px;
+}
+
+.admin-billing-shell .enterprise-space {
+    height: 28px;
+}
+
+@media (max-width: 1200px) {
+    .admin-billing-shell .pricing-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
+@media (max-width: 900px) {
+    .admin-billing-shell .subscription-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-billing-shell .billing-page {
+        padding: 20px 14px 28px;
+    }
+
+    .admin-billing-shell .pricing-page-header {
+        flex-wrap: wrap;
+    }
+
+    .admin-billing-shell .pricing-header-actions {
+        margin-left: auto;
+    }
+
+    .admin-billing-shell .pricing-container {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
+
+    .admin-billing-shell .plan-description {
+        min-height: auto;
+    }
+
+    .admin-billing-shell .billing-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
