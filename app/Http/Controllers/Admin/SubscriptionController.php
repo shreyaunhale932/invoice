@@ -272,9 +272,11 @@ class SubscriptionController extends Controller
 
             // Activate only after Cashfree confirms ACTIVE
             if ($cashfreeStatus === 'ACTIVE') {
+                $startedAt = $subscription->started_at ?? now();
                 $subscription->update([
                     'status' => 'active',
-                    'started_at' => $subscription->started_at ?? now(),
+                    'started_at' => $startedAt,
+                    'ends_at' => $subscription->ends_at ?? $subscription->calculatePeriodEnd($startedAt),
                 ]);
             }
 
@@ -311,9 +313,7 @@ class SubscriptionController extends Controller
             $isYearly = $cycle === 'yearly';
 
             $purchaseDate = $activeSubscription->started_at ?? $activeSubscription->created_at ?? Carbon::now();
-            $expiryDate = $activeSubscription->ends_at
-                ?? $activeSubscription->next_schedule_date
-                ?? ($isYearly ? $purchaseDate->copy()->addYear() : $purchaseDate->copy()->addMonth());
+            $expiryDate = $activeSubscription->ends_at ?? $activeSubscription->calculatePeriodEnd($purchaseDate);
 
             $totalDays = max(1, (int) $purchaseDate->copy()->startOfDay()->diffInDays($expiryDate->copy()->startOfDay(), false));
             $daysRemaining = max(0, (int) Carbon::now()->startOfDay()->diffInDays($expiryDate->copy()->startOfDay(), false));

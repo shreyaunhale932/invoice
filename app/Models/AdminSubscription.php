@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
 class AdminSubscription extends Model
@@ -51,5 +53,19 @@ class AdminSubscription extends Model
             SubscriptionInvoice::class,
             'admin_subscription_id'
         );
+    }
+
+    /**
+     * Calculate the end date for one billing cycle starting from the given date.
+     */
+    public function calculatePeriodEnd(?CarbonInterface $from = null): Carbon
+    {
+        $start = $from
+            ? Carbon::instance($from)->copy()
+            : ($this->started_at?->copy() ?? $this->created_at?->copy() ?? Carbon::now());
+
+        return strtolower((string) $this->billing_cycle) === 'yearly'
+            ? $start->addYear()
+            : $start->addMonth();
     }
 }

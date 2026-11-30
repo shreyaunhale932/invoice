@@ -182,6 +182,7 @@ class CashfreeWebhookController extends Controller
 
                 if ($status === 'ACTIVE') {
                     $subscription->started_at ??= now();
+                    $subscription->ends_at ??= $subscription->calculatePeriodEnd($subscription->started_at);
                 }
 
                 $subscription->next_schedule_date =
@@ -297,7 +298,15 @@ class CashfreeWebhookController extends Controller
                 $cashfreePaymentId,
                 $paymentStatus
             ) {
-                return SubscriptionPayment::updateOrCreate(
+                $existingPayment = SubscriptionPayment::where(
+                    'cashfree_payment_id',
+                    (string) $cashfreePaymentId
+                )->first();
+
+                $newlySucceeded = $paymentStatus === 'success'
+                    && $existingPayment?->status !== 'success';
+
+                $savedPayment = SubscriptionPayment::updateOrCreate(
                     [
                         'cashfree_payment_id' => (string) $cashfreePaymentId,
                     ],
@@ -314,6 +323,28 @@ class CashfreeWebhookController extends Controller
                         'webhook_payload' => $data,
                     ]
                 );
+
+                if ($newlySucceeded) {
+                    $subscription->started_at ??= now();
+
+                    $successfulChargeCount = SubscriptionPayment::where('admin_subscription_id', $subscription->id)
+                        ->where('payment_type', 'CHARGE')
+                        ->where('status', 'success')
+                        ->count();
+
+                    if ($successfulChargeCount <= 1) {
+                        $subscription->ends_at ??= $subscription->calculatePeriodEnd($subscription->started_at);
+                    } else {
+                        $baseDate = ($subscription->ends_at && $subscription->ends_at->isFuture())
+                            ? $subscription->ends_at
+                            : now();
+                        $subscription->ends_at = $subscription->calculatePeriodEnd($baseDate);
+                    }
+
+                    $subscription->save();
+                }
+
+                return $savedPayment;
             }
         );
 
