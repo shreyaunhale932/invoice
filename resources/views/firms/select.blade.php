@@ -51,9 +51,20 @@
 
                         <div class="row g-4">
                             <div class="col-12 mt-4 text-center">
-                                <a href="{{ route('firms.create') }}" class="btn btn-link text-decoration-none">
-                                    <i class="fas fa-plus-circle me-1"></i> Create a new firm
-                                </a>
+                                @if(!isset($firmPlan) || $firmPlan['can_add_firm'])
+                                    <a href="{{ route('firms.create') }}" class="btn btn-link text-decoration-none">
+                                        <i class="fas fa-plus-circle me-1"></i> Create a new firm
+                                    </a>
+                                @else
+                                    <p class="text-muted small mb-1">
+                                        <i class="fas fa-lock me-1"></i> {{ $firmPlan['limit_reached_message'] }}
+                                    </p>
+                                    @if(Session::has('selected_firm_id'))
+                                        <a href="{{ route('admin.subscription.plans') }}" class="btn btn-sm btn-outline-primary mt-1">
+                                            Upgrade Plan
+                                        </a>
+                                    @endif
+                                @endif
                             </div>
                         </div>
                     </div>

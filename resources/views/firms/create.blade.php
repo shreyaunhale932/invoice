@@ -13,10 +13,37 @@
         <!-- Page Header -->
         <div class="page-header">
             <div class="content-page-header">
-                <h5>Create New Firm</h5>
+                <div>
+                    <h5>Create New Firm</h5>
+                    @if(isset($firmPlan))
+                        <small class="text-muted">
+                            Plan: <strong>{{ $firmPlan['plan_label'] }}</strong> &middot;
+                            Firms used:
+                            <strong>{{ $firmPlan['current_count'] }} / {{ $firmPlan['is_unlimited'] ? 'Unlimited' : $firmPlan['limit'] }}</strong>
+                        </small>
+                    @endif
+                </div>
             </div>
         </div>
         <!-- /Page Header -->
+
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert" style="border-radius: 12px;">
+                <i class="fas fa-exclamation-triangle me-2"></i> {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert" style="border-radius: 12px;">
+                <ul class="mb-0 ps-3">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
 
         <div class="row">
             <div class="col-md-12">

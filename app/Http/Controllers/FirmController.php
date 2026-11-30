@@ -11,12 +11,46 @@ use Illuminate\Support\Facades\Artisan;
 class FirmController extends Controller
 {
     /**
+     * Get the current admin's firm plan and limit summary.
+     *
+     * @return array<string, mixed>
+     */
+    private function firmPlanContext(): array
+    {
+        $admin = Auth::guard('admin')->user();
+        $currentCount = Firm::count();
+
+        if ($admin) {
+            return $admin->firmPlanSummary($currentCount);
+        }
+
+        $limit = 1;
+        $canAddFirm = $currentCount < $limit;
+
+        return [
+            'subscription' => null,
+            'plan_key' => null,
+            'plan_label' => 'No Active Plan',
+            'has_active_plan' => false,
+            'limit' => $limit,
+            'current_count' => $currentCount,
+            'is_unlimited' => false,
+            'can_add_firm' => $canAddFirm,
+            'limit_reached_message' => $canAddFirm
+                ? null
+                : 'Your current plan allows up to 1 firm. Please choose a plan to add more firms.',
+        ];
+    }
+
+    /**
      * Display a listing of firms.
      */
     public function index()
     {
         $firms = Firm::all();
-        return view('firms.index', compact('firms'));
+        $firmPlan = $this->firmPlanContext();
+
+        return view('firms.index', compact('firms', 'firmPlan'));
     }
 
     /**
@@ -24,7 +58,14 @@ class FirmController extends Controller
      */
     public function create()
     {
-        return view('firms.create');
+        $firmPlan = $this->firmPlanContext();
+
+        if (!$firmPlan['can_add_firm']) {
+            return redirect()->route('firms.index')
+                ->with('error', $firmPlan['limit_reached_message']);
+        }
+
+        return view('firms.create', compact('firmPlan'));
     }
 
     /**
@@ -32,6 +73,21 @@ class FirmController extends Controller
      */
     public function store(Request $request)
     {
+        $firmPlan = $this->firmPlanContext();
+
+        if (!$firmPlan['can_add_firm']) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $firmPlan['limit_reached_message'],
+                    'redirect' => route('admin.subscription.plans'),
+                ], 403);
+            }
+
+            return redirect()->route('firms.index')
+                ->with('error', $firmPlan['limit_reached_message']);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'nullable|email',
@@ -62,7 +118,9 @@ class FirmController extends Controller
     public function select()
     {
         $firms = Firm::all();
-        return view('firms.select', compact('firms'));
+        $firmPlan = $this->firmPlanContext();
+
+        return view('firms.select', compact('firms', 'firmPlan'));
     }
 
     /**

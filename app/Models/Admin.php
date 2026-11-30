@@ -127,6 +127,62 @@ class Admin extends Authenticatable
     public function activeSubscription()
     {
         return $this->hasOne(AdminSubscription::class)
-            ->where('status', 'active');
+            ->where('status', 'active')
+            ->latestOfMany('id');
+    }
+
+    public function latestActiveSubscription(): ?AdminSubscription
+    {
+        return $this->subscriptions()
+            ->where('status', 'active')
+            ->latest('id')
+            ->first();
+    }
+
+    public function firmLimit(): ?int
+    {
+        return AdminSubscription::firmLimitFor($this->latestActiveSubscription());
+    }
+
+    /**
+     * Build the admin's current plan and firm-creation limit summary.
+     *
+     * @return array<string, mixed>
+     */
+    public function firmPlanSummary(int $currentFirmCount): array
+    {
+        $subscription = $this->latestActiveSubscription();
+        $planKey = $subscription?->resolvePlanKey();
+        $limit = AdminSubscription::firmLimitFor($subscription);
+        $isUnlimited = $limit === null;
+        $canAddFirm = $isUnlimited || $currentFirmCount < $limit;
+
+        $planLabel = match ($planKey) {
+            'basic' => 'Basic',
+            'pro' => 'Pro',
+            'premium' => 'Premium',
+            'enterprise' => 'Enterprise (Custom)',
+            default => $subscription ? ($subscription->plan_name ?: 'Active Plan') : 'No Active Plan',
+        };
+
+        $limitReachedMessage = null;
+        if (!$canAddFirm) {
+            $firmWord = $limit === 1 ? 'firm' : 'firms';
+            $limitReachedMessage = $subscription
+                ? "Your {$planLabel} plan allows up to {$limit} {$firmWord}. Please upgrade your plan to add more firms."
+                : "Your account without an active subscription allows up to {$limit} {$firmWord}. Please choose a plan to add more firms.";
+        }
+
+        return [
+            'subscription' => $subscription,
+            'plan_key' => $planKey,
+            'plan_label' => $planLabel,
+            'has_active_plan' => $subscription !== null,
+            'limit' => $limit,
+            'current_count' => $currentFirmCount,
+            'is_unlimited' => $isUnlimited,
+            'can_add_firm' => $canAddFirm,
+            'limit_reached_message' => $limitReachedMessage,
+        ];
     }
 }

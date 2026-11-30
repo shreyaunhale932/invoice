@@ -28,7 +28,7 @@ class SubscriptionController extends Controller
                 'description' => 'Essential billing and inventory tools to run your jewellery store with confidence.',
                 'stores' => '1 Store',
                 'users' => '5 Users',
-                'trial_text' => '13 days free · Cancel anytime',
+                'trial_text' => '30 days free · Cancel anytime',
                 'monthly' => [
                     'name' => 'Basic Monthly',
                     'amount' => 2950,
@@ -67,7 +67,7 @@ class SubscriptionController extends Controller
                 'description' => 'Faster billing, smart automation, and better control as your business grows.',
                 'stores' => '5 Stores',
                 'users' => '30 Users',
-                'trial_text' => '13 days free · Cancel anytime',
+                'trial_text' => '30 days free · Cancel anytime',
                 'monthly' => [
                     'name' => 'Pro Monthly',
                     'amount' => 4956,
@@ -101,7 +101,7 @@ class SubscriptionController extends Controller
                 'description' => 'Complete operational control with powerful reporting and priority assistance.',
                 'stores' => '20 Stores',
                 'users' => '100 Users',
-                'trial_text' => '13 days free · Cancel anytime',
+                'trial_text' => '30 days free · Cancel anytime',
                 'monthly' => [
                     'name' => 'Premium Monthly',
                     'amount' => 7351.40,
@@ -132,18 +132,7 @@ class SubscriptionController extends Controller
 
     private function resolvePlanKey(?AdminSubscription $subscription): ?string
     {
-        if (!$subscription || !$subscription->plan_name) {
-            return null;
-        }
-
-        $name = strtolower($subscription->plan_name);
-        foreach (['basic', 'pro', 'premium'] as $key) {
-            if (str_contains($name, $key)) {
-                return $key;
-            }
-        }
-
-        return null;
+        return $subscription?->resolvePlanKey();
     }
 
     public function create(Request $request, CashfreeSubscriptionService $cashfree)

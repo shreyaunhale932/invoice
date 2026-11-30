@@ -5,19 +5,69 @@
         <!-- Page Header -->
         <div class="page-header">
             <div class="content-page-header">
-                <h5>Firm Management</h5>
+                <div>
+                    <h5>Firm Management</h5>
+                    @if(isset($firmPlan))
+                        <small class="text-muted">
+                            Plan: <strong>{{ $firmPlan['plan_label'] }}</strong> &middot;
+                            Firms used:
+                            <strong>{{ $firmPlan['current_count'] }} / {{ $firmPlan['is_unlimited'] ? 'Unlimited' : $firmPlan['limit'] }}</strong>
+                        </small>
+                    @endif
+                </div>
                 <div class="list-btn">
                     <ul class="filter-list">
-                        <li>
-                            <a class="btn btn-primary" href="{{ route('firms.create') }}">
-                                <i class="fa fa-plus-circle me-2" aria-hidden="true"></i>Add Firm
-                            </a>
-                        </li>
+                        @if(!isset($firmPlan) || $firmPlan['can_add_firm'])
+                            <li>
+                                <a class="btn btn-primary" href="{{ route('firms.create') }}">
+                                    <i class="fa fa-plus-circle me-2" aria-hidden="true"></i>Add Firm
+                                </a>
+                            </li>
+                        @else
+                            <li>
+                                <button type="button" class="btn btn-secondary" disabled title="{{ $firmPlan['limit_reached_message'] }}">
+                                    <i class="fa fa-lock me-2" aria-hidden="true"></i>Firm Limit Reached
+                                </button>
+                            </li>
+                            @if(Session::has('selected_firm_id'))
+                                <li>
+                                    <a class="btn btn-primary" href="{{ route('admin.subscription.plans') }}">
+                                        <i class="fa fa-arrow-up me-2" aria-hidden="true"></i>Upgrade Plan
+                                    </a>
+                                </li>
+                            @endif
+                        @endif
                     </ul>
                 </div>
             </div>
         </div>
         <!-- /Page Header -->
+
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3" role="alert" style="border-radius: 12px;">
+                <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert" style="border-radius: 12px;">
+                <i class="fas fa-exclamation-triangle me-2"></i> {{ session('error') }}
+                @if(Session::has('selected_firm_id'))
+                    <a href="{{ route('admin.subscription.plans') }}" class="alert-link ms-2">Upgrade Plan</a>
+                @endif
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if(isset($firmPlan) && !$firmPlan['can_add_firm'] && !session('error'))
+            <div class="alert alert-warning border-0 shadow-sm mb-3" role="alert" style="border-radius: 12px;">
+                <i class="fas fa-info-circle me-2"></i> {{ $firmPlan['limit_reached_message'] }}
+                @if(Session::has('selected_firm_id'))
+                    <a href="{{ route('admin.subscription.plans') }}" class="alert-link ms-2">Upgrade Plan</a>
+                @endif
+            </div>
+        @endif
 
         <div class="row">
             <div class="col-sm-12">
