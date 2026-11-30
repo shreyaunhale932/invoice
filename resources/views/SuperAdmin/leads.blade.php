@@ -102,7 +102,7 @@
                                     <small>{{ $req->business_name ?: $req->email }}</small>
                                 </div>
                             </td>
-                            <td>Demo Request</td>
+                            <td>{{ $req->source ?: 'Demo Request' }}</td>
                             <td>{{ $req->phone }}</td>
                             <td>{{ $req->created_at ? $req->created_at->format('d M Y') : '-' }}</td>
                             <td class="text-truncate" style="max-width: 220px;">{{ $req->message }}</td>
@@ -203,29 +203,52 @@
                             <input name="full_name" type="text" class="form-control ticket-form-control" placeholder="Enter full name" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="ticket-form-label">Business Name</label>
-                            <input name="business_name" type="text" class="form-control ticket-form-control" placeholder="Enter business name">
+                            <label class="ticket-form-label">Company Name <span>*</span></label>
+                            <input name="business_name" type="text" class="form-control ticket-form-control" placeholder="Enter company name" required>
                         </div>
-                        <div class="col-md-6">
+                         <div class="col-md-6">
                             <label class="ticket-form-label">Email <span>*</span></label>
                             <input name="email" type="email" class="form-control ticket-form-control" placeholder="Enter email" required>
                         </div>
                         <div class="col-md-6">
+                            <label class="ticket-form-label">Source <span>*</span></label>
+                            <select name="source" class="form-control ticket-form-control">
+                                <option value="">Select source</option>
+                                <option value="Website">Website</option>
+                                <option value="Referral">Referral</option>
+                                <option value="Social Media">Social Media</option>
+                                <option value="Advertisement">Advertisement</option>
+                                <option value="Campaign">Campaign</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                       
+                        <div class="col-md-6">
                             <label class="ticket-form-label">Phone <span>*</span></label>
                             <input name="phone" type="text" class="form-control ticket-form-control" placeholder="Enter phone number" required>
                         </div>
-                        <div class="col-md-12">
-                            <label class="ticket-form-label">Message <span>*</span></label>
-                            <textarea name="message" class="form-control ticket-form-control" rows="3" placeholder="Requirement or notes" required></textarea>
-                        </div>
-                        <div class="col-md-6">
+                         <div class="col-md-6">
                             <label for="customerCity" class="ticket-form-label">City <span>*</span></label>
                             <input id="customerCity" name="city" type="text" class="form-control ticket-form-control" placeholder="Enter city" required>
                         </div>
                         <div class="col-md-6">
                             <label for="customerState" class="ticket-form-label">State <span>*</span></label>
-                            <input id="customerState" name="state" type="text" class="form-control ticket-form-control" placeholder="Enter state" required>
+                            <select id="customerState" name="state" class="form-control ticket-form-control" required>
+                                <option value="">Select state</option>
+                                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                <option value="Assam">Assam</option>
+                                <option value="Bihar">Bihar</option>
+                                <option value="Chhattisgarh">Chhattisgarh</option>
+                                <option value="Goa">Goa</option>
+                                
+                            </select>
                         </div>
+                        <div class="col-md-12">
+                            <label class="ticket-form-label">Message <span>*</span></label>
+                            <textarea name="message" class="form-control ticket-form-control" rows="3" placeholder="Requirement or notes" required></textarea>
+                        </div>
+                       
                     </div>
                 </div>
 
@@ -268,6 +291,8 @@
 
     <div class="profile-tabs">
         <button class="profile-tab active" data-tab="overview" type="button">Overview</button>
+         <button class="profile-tab" data-tab="activity">Activity</button>
+        <button class="profile-tab" data-tab="notes">Notes</button>
     </div>
 
     <div class="profile-body">
@@ -311,7 +336,91 @@
                 </div>
             </div>
         </div>
+    
+        <!-- PERSONAL -->
+        <div class="profile-content" id="tab-activity">
+            <ol class="lead-activity-timeline" aria-label="Lead activity">
+                <li class="lead-activity-item">
+                    <strong>Record updated</strong>
+                    <span>Today, 10:42 AM by Arjun Singh</span>
+                </li>
+                <li class="lead-activity-item">
+                    <strong>Status changed</strong>
+                    <span>Yesterday, 4:18 PM by Priya Sharma</span>
+                </li>
+                <li class="lead-activity-item">
+                    <strong>Record created</strong>
+                    <span>18 June 2025</span>
+                </li>
+            </ol>
+        </div>
+
+        <div class="profile-content" id="tab-notes">
+            <div class="lead-notes-panel">
+                <div class="lead-note-list" id="leadNoteList" aria-live="polite"></div>
+                <label class="visually-hidden" for="leadNoteInput">Write an internal note</label>
+                <textarea id="leadNoteInput" placeholder="Write an internal note..."></textarea>
+                <button class="lead-save-note" id="leadSaveNote" type="button">Save note</button>
+            </div>
+        </div>
+
+        <!-- SUBSCRIPTION -->
+        <div class="profile-content" id="tab-subscription">
+            <div class="profile-grid">
+                <div class="profile-field">
+                    <label>Plan</label>
+                    <strong>Premium</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Subscription Status</label>
+                    <strong>Active</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Start Date</label>
+                    <strong>18 Jun 2025</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Expiry Date</label>
+                    <strong>18 Jun 2026</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAYMENTS -->
+        <div class="profile-content" id="tab-payments">
+            <div class="profile-grid">
+                <div class="profile-field">
+                    <label>Total Paid</label>
+                    <strong>₹45,000</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Last Payment</label>
+                    <strong>₹4,500</strong>
+                </div>
+            </div>
+        </div>
+
+  
+
     </div>
+    <div class="profile-footer">
+
+       
+
+        <button id="editProfileBtn" type="button" data-bs-toggle="modal" data-bs-target="#leadModal">
+            <i class="bi bi-pencil me-2" id="editProfileIcon"></i><span id="editProfileLabel">Edit</span>
+        </button>
+
+         <button id="saveProfileBtn" class="save-btn" type="button">
+            <i class="bi bi-check2 me-2"></i> Save changes
+        </button>
+
+    </div>
+
 </div>
 @endpush
 

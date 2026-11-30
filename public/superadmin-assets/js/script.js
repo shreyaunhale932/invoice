@@ -1487,7 +1487,7 @@ document.addEventListener('DOMContentLoaded', function () {
         !customerTableBody.contains(row) ||
         !row.querySelector('.coupon-code') ||
         event.target.closest('button')
-      ) return
+        ) return
 
       const viewButton = row.querySelector('.view-customer')
       if (viewButton) openCustomerProfile(viewButton)
@@ -1513,6 +1513,36 @@ document.addEventListener('DOMContentLoaded', function () {
   })
 
   profileDrawer.addEventListener('click', function (event) {
+    const customerCouponToggle = event.target.closest('.customer-coupon-toggle')
+    if (customerCouponToggle) {
+      const enabled = customerCouponToggle.getAttribute('aria-checked') !== 'true'
+      customerCouponToggle.setAttribute('aria-checked', String(enabled))
+      customerCouponToggle.classList.toggle('is-on', enabled)
+
+      const state = customerCouponToggle
+        .closest('.customer-coupon-control')
+        .querySelector('.customer-coupon-state')
+      if (state) {
+        state.textContent = enabled ? 'Enabled' : 'Disabled'
+        state.classList.toggle('is-enabled', enabled)
+      }
+
+      if (customerCouponToggle.dataset.code === 'WELCOME25') {
+        const noticeTitle = profileDrawer.querySelector('#customerCouponNoticeTitle')
+        const noticeText = profileDrawer.querySelector('#customerCouponNoticeText')
+        if (noticeTitle) {
+          noticeTitle.textContent = enabled
+            ? 'First signup coupon is enabled'
+            : 'First signup coupon is disabled'
+        }
+        if (noticeText) {
+          noticeText.textContent = enabled
+            ? "WELCOME25 will be suggested on this customer's first subscription."
+            : "WELCOME25 won't be suggested on this customer's first subscription."
+        }
+      }
+      return
+    }
     const toggle = event.target.closest('.coupon-detail-toggle')
     if (!toggle) return
 
@@ -1670,9 +1700,18 @@ document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('fieldStatus').textContent = data.status || button.dataset.status
       document.getElementById('fieldDate').textContent = data.date || button.dataset.date
       document.getElementById('fieldLogin').textContent = data.login || button.dataset.login || '1 hr ago'
-      document.getElementById('fieldPersonalOwner').textContent = data.owner
-      document.getElementById('fieldPersonalEmail').textContent = data.email
-      document.getElementById('fieldPersonalPhone').textContent = data.phone
+      // document.getElementById('fieldPersonalOwner').textContent = data.owner
+      // document.getElementById('fieldPersonalEmail').textContent = data.email
+      // document.getElementById('fieldPersonalPhone').textContent = data.phone
+      ;[
+        ['fieldPersonalOwner', data.owner],
+        ['fieldPersonalEmail', data.email],
+        ['fieldPersonalPhone', data.phone]
+      ].forEach(function ([fieldId, value]) {
+        const field = document.getElementById(fieldId)
+        if (field) field.textContent = value
+      })
+
       document.getElementById('inputBusiness').value = data.business
       document.getElementById('inputOwner').value = data.owner
       document.getElementById('inputEmail').value = data.email
@@ -2077,7 +2116,7 @@ document.addEventListener('DOMContentLoaded', function () {
       date.getFullYear() !== Number(match[3]) ||
       date.getMonth() !== month ||
       date.getDate() !== Number(match[1])
-    ) return null
+      ) return null
 
     return date
   }
@@ -2896,7 +2935,7 @@ document.addEventListener('DOMContentLoaded', function () {
       !leadsTableBody.contains(row) ||
       !row.querySelector('.lead-contact') ||
       event.target.closest('select, button[type="submit"]')
-    ) return
+      ) return
 
     const cells = row.querySelectorAll('td')
     const leadName = row.querySelector('.lead-contact strong').textContent.trim()
@@ -2996,6 +3035,23 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   leadsTableBody.addEventListener('click', function (event) {
+    const deleteButton = event.target.closest('.staff-delete-button')
+    if (deleteButton) {
+      const row = deleteButton.closest('tr')
+      if (!row || !leadsTableBody.contains(row)) return
+
+      const name = row.querySelector('.staff-contact strong').textContent.trim()
+      if (!window.confirm('Delete staff member "' + name + '"?')) return
+
+      if (activeStaffRow === row) {
+        closeStaffProfile()
+        activeStaffRow = null
+      }
+      row.remove()
+      updateRecordCount()
+      return
+    }
+
     const toggle = event.target.closest('.staff-status-toggle')
     if (toggle) {
       const row = toggle.closest('tr')
@@ -3070,7 +3126,7 @@ document.addEventListener('DOMContentLoaded', function () {
       + '<td><strong class="staff-id">STF-' + nextId + '</strong></td>'
       + '<td><strong class="staff-role">' + role + '</strong></td>'
       + '<td><button class="staff-status-toggle active" type="button" aria-label="Deactivate ' + name + '"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="staff-status-text">Active</span></button></td>'
-      + '<td><button class="staff-view-button" type="button" aria-label="View ' + name + '"><i class="bi bi-eye"></i></button></td>'
+      + '<td><div class="staff-action-buttons"><button class="staff-delete-button" type="button" aria-label="Delete staff member"><i class="bi bi-trash"></i></button><button class="staff-view-button" type="button" aria-label="View ' + name + '"><i class="bi bi-eye"></i></button></div></td>'
 
     leadsTableBody.appendChild(row)
     staffForm.reset()

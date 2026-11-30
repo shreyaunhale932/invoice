@@ -11,6 +11,7 @@ class DemoRequest extends Model
         'email',
         'phone',
         'business_name',
+        'source',
         'message',
         'status',
     ];

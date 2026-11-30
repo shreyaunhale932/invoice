@@ -73,7 +73,7 @@
                             <td><strong class="staff-id">STF-{{ 100 + $u->id }}</strong></td>
                             <td><strong class="staff-role">{{ $u->role === 'superadmin' ? 'Super Admin' : ucfirst($u->role ?? 'Staff') }}</strong></td>
                             <td><button class="staff-status-toggle {{ $uActive ? 'active' : 'inactive' }}" type="button"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="staff-status-text">{{ $uActive ? 'Active' : 'Inactive' }}</span></button></td>
-                            <td><button class="staff-view-button" type="button" aria-label="View {{ $u->name }}"><i class="bi bi-eye"></i></button></td>
+                            <td><div class="staff-action-buttons"><button class="staff-delete-button" type="button" aria-label="Delete {{ $u->name }}"><i class="bi bi-trash"></i></button><button class="staff-view-button" type="button" aria-label="View {{ $u->name }}"><i class="bi bi-eye"></i></button></div></td>
                         </tr>
                     @endforeach
 
@@ -82,21 +82,21 @@
                         <td><strong class="staff-id">STF-106</strong></td>
                         <td><strong class="staff-role">Operations Staff</strong></td>
                         <td><button class="staff-status-toggle active" type="button" aria-label="Deactivate Anita Desai"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="staff-status-text">Active</span></button></td>
-                        <td><button class="staff-view-button" type="button" aria-label="View Anita Desai"><i class="bi bi-eye"></i></button></td>
+                        <td><div class="staff-action-buttons"><button class="staff-delete-button" type="button" aria-label="Delete Anita Desai"><i class="bi bi-trash"></i></button><button class="staff-view-button" type="button" aria-label="View Anita Desai"><i class="bi bi-eye"></i></button></div></td>
                     </tr>
                     <tr data-status="inactive" data-staff-id="STF-105">
                         <td><div class="staff-identity"><span class="staff-avatar">KI</span><span class="staff-contact"><strong>Kiran Mehta</strong><small>kiran@jewelerp.in</small></span></div></td>
                         <td><strong class="staff-id">STF-105</strong></td>
                         <td><strong class="staff-role">Sales Staff</strong></td>
                         <td><button class="staff-status-toggle inactive" type="button" aria-label="Activate Kiran Mehta"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="staff-status-text">Inactive</span></button></td>
-                        <td><button class="staff-view-button" type="button" aria-label="View Kiran Mehta"><i class="bi bi-eye"></i></button></td>
+                        <td><div class="staff-action-buttons"><button class="staff-delete-button" type="button" aria-label="Delete Kiran Mehta"><i class="bi bi-trash"></i></button><button class="staff-view-button" type="button" aria-label="View Kiran Mehta"><i class="bi bi-eye"></i></button></div></td>
                     </tr>
                     <tr data-status="active" data-staff-id="STF-103">
                         <td><div class="staff-identity"><span class="staff-avatar">NE</span><span class="staff-contact"><strong>Neha Kapoor</strong><small>neha@jewelerp.in</small></span></div></td>
                         <td><strong class="staff-id">STF-103</strong></td>
                         <td><strong class="staff-role">Finance Staff</strong></td>
                         <td><button class="staff-status-toggle active" type="button" aria-label="Deactivate Neha Kapoor"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="staff-status-text">Active</span></button></td>
-                        <td><button class="staff-view-button" type="button" aria-label="View Neha Kapoor"><i class="bi bi-eye"></i></button></td>
+                        <td><div class="staff-action-buttons"><button class="staff-delete-button" type="button" aria-label="Delete Neha Kapoor"><i class="bi bi-trash"></i></button><button class="staff-view-button" type="button" aria-label="View Neha Kapoor"><i class="bi bi-eye"></i></button></div></td>
                     </tr>
                 </tbody>
             </table>

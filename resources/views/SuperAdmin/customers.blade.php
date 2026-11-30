@@ -145,7 +145,7 @@
                             <td>{{ $user->created_at ? $user->created_at->format('Y-m-d') : 'N/A' }}</td>
                             <td>
                                 <div class="d-flex align-items-center gap-1">
-                                    <button class="view-customer view-admin-drawer-btn" type="button"
+                                    <button class="view-admin-drawer-btn" type="button"
                                         title="View details"
                                         data-id="{{ $user->id }}"
                                         data-name="{{ $user->name }}"
@@ -162,7 +162,7 @@
                                         data-created="{{ $user->created_at ? $user->created_at->format('d M Y') : 'N/A' }}">
                                         <i class="bi bi-eye" aria-hidden="true"></i>
                                     </button>
-                                    <button class="view-customer text-danger delete-admin-trigger" type="button"
+                                    <button class="text-danger delete-admin-trigger" type="button"
                                         title="Delete admin"
                                         data-id="{{ $user->id }}"
                                         data-name="{{ $user->name }}"
@@ -389,78 +389,401 @@
 </div>
 
 <!-- PROFILE OVERLAY & DRAWER -->
-<div class="profile-overlay" id="adminProfileOverlay"></div>
+<div class="profile-overlay" id="profileOverlay"></div>
 
-<div class="profile-drawer" id="adminProfileDrawer">
+<div class="profile-drawer customer-management-profile-drawer" id="profileDrawer">
+
     <div class="profile-header">
+
         <div class="profile-header-top">
             <div>
                 <div class="profile-small-label">Detail view</div>
                 <div class="profile-title">Customer profile</div>
             </div>
-            <button class="close-profile" id="closeAdminProfile" type="button">
+
+            <button class="close-profile" id="closeProfile">
                 <i class="bi bi-x-lg"></i>
             </button>
         </div>
+
     </div>
 
+    <!-- CUSTOMER INFORMATION -->
     <div class="profile-customer-info">
-        <div class="profile-avatar" id="drawerAdminAvatar">A</div>
+
+        <div class="profile-avatar" id="profileAvatar">SH</div>
+
         <div>
-            <div class="profile-customer-name" id="drawerAdminBusiness">-</div>
+            <div class="profile-customer-name" id="profileBusiness">Shree Jewellers</div>
             <div class="profile-customer-meta">
-                <span id="drawerAdminId">#0</span>
+                <span id="profileCustomerId">JER-1048</span>
                 &nbsp;•&nbsp;
-                <span class="status-badge status-active" id="drawerAdminStatusBadge">Active</span>
+                <span class="status-badge status-active" id="profileStatus">Active</span>
             </div>
         </div>
+
     </div>
 
+    <!-- PROFILE TABS -->
+    <div class="profile-tabs">
+
+        <button class="profile-tab active" data-tab="overview">Overview</button>
+        <button class="profile-tab" data-tab="personal">Personal & Address</button>
+        <button class="profile-tab" data-tab="orders">Orders</button>
+        <button class="profile-tab" data-tab="subscription">Subscription</button>
+        <button class="profile-tab" data-tab="payments">Payments</button>
+        <button class="profile-tab" data-tab="coupons">Coupons</button>
+        <button class="profile-tab" data-tab="activity">Activity</button>
+        <button class="profile-tab" data-tab="support">Support</button>
+
+    </div>
+
+    <!-- PROFILE CONTENT -->
     <div class="profile-body">
-        <div class="profile-content active">
+
+        <div class="profile-content active" id="tab-overview">
+
             <div class="profile-grid">
+
                 <div class="profile-field">
                     <label>Full Name</label>
-                    <strong id="drawerFieldName">-</strong>
+                    <strong id="fieldOwner">Rohan Mehta</strong>
+                    <input type="text" id="inputOwner" required>
                 </div>
+
                 <div class="profile-field">
-                    <label>Username</label>
-                    <strong id="drawerFieldUsername">-</strong>
+                    <label>Customer ID</label>
+                    <strong id="fieldCustomerId">JER-1048</strong>
+                    <input type="text" id="inputCustomerId" required>
                 </div>
+
                 <div class="profile-field">
                     <label>Email</label>
-                    <strong id="drawerFieldEmail">-</strong>
+                    <strong id="fieldEmail">rohan@shreejewellers.in</strong>
+                    <input type="email" id="inputEmail" required>
                 </div>
+
                 <div class="profile-field">
                     <label>Phone Number</label>
-                    <strong id="drawerFieldPhone">-</strong>
+                    <strong id="fieldPhone">+91 98201 44567</strong>
+                    <input type="text" id="inputPhone" required>
+                </div>
+
+                <div class="profile-field">
+                    <label>Account Status</label>
+                    <strong id="fieldStatus">Active</strong>
+                    <input type="text" id="inputStatus" required>
+                </div>
+
+                <div class="profile-field">
+                    <label>Registration Date</label>
+                    <strong id="fieldDate">18 Jun 2025</strong>
+                    <input type="text" id="inputDate" required>
+                </div>
+
+                <div class="profile-field">
+                    <label>Last Login</label>
+                    <strong id="fieldLogin">1 hr ago</strong>
+                    <input type="text" id="inputLogin" required>
+                </div>
+
+                <div class="profile-field">
+                    <label>Business</label>
+                    <strong id="fieldBusiness">Shree Jewellers</strong>
+                    <input type="text" id="inputBusiness" required>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="profile-content" id="tab-personal">
+            <section class="customer-profile-section">
+                <h2 class="customer-profile-section-title">Personal information</h2>
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <label>First Name</label>
+                        <strong>Kavita</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Last Name</label>
+                        <strong>Shah</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Email</label>
+                        <strong>kavita@mahalaxmigold.in</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Mobile Number</label>
+                        <strong>+91 99012 66128</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="customer-profile-section">
+                <h2 class="customer-profile-section-title">Billing address</h2>
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <label>Address Line 1</label>
+                        <strong>24, Zaveri Bazaar</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Address Line 2</label>
+                        <strong>Near Mumbadevi Temple</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>City</label>
+                        <strong>Mumbai</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>State</label>
+                        <strong>Maharashtra</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Country</label>
+                        <strong>India</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>PIN Code</label>
+                        <strong>400002</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="customer-profile-section">
+                <h2 class="customer-profile-section-title">Shipping address</h2>
+                <p class="customer-profile-secondary">Same as billing address</p>
+            </section>
+        </div>
+
+        <div class="profile-content" id="tab-orders">
+            <div class="customer-order-table-wrap">
+                <table class="customer-order-table">
+                    <thead>
+                        <tr>
+                            <th>ORDER / PRODUCT</th>
+                            <th>AMOUNT</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <strong>ORD-10482</strong>
+                                <span>Gold Inventory Suite · 18 Jun 2025 · Qty 1</span>
+                            </td>
+                            <td><strong>₹1,18,800</strong></td>
+                            <td><span class="customer-order-status is-completed">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <strong>ORD-10481</strong>
+                                <span>Premium ERP License · 18 Jun 2025 · Qty 3</span>
+                            </td>
+                            <td><strong>₹35,400</strong></td>
+                            <td><span class="customer-order-status is-processing">Processing</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <strong>ORD-10480</strong>
+                                <span>POS Add-on · 17 Jun 2025 · Qty 1</span>
+                            </td>
+                            <td><strong>₹8,850</strong></td>
+                            <td><span class="customer-order-status is-pending">Pending</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="profile-content" id="tab-subscription">
+            <div class="profile-grid">
+                <div class="profile-field">
+                    <label>Subscription Plan</label>
+                    <strong>Premium</strong>
                 </div>
                 <div class="profile-field">
-                    <label>Company</label>
-                    <strong id="drawerFieldCompany">-</strong>
+                    <label>Subscription Amount</label>
+                    <strong>₹99,000</strong>
                 </div>
                 <div class="profile-field">
-                    <label>Tenant Database</label>
-                    <strong id="drawerFieldDb">-</strong>
+                    <label>Start Date</label>
+                    <strong>18 Jun 2025</strong>
                 </div>
                 <div class="profile-field">
-                    <label>Location</label>
-                    <strong id="drawerFieldLocation">-</strong>
+                    <label>Expiry Date</label>
+                    <strong>17 Dec 2025</strong>
                 </div>
                 <div class="profile-field">
-                    <label>Registered On</label>
-                    <strong id="drawerFieldCreated">-</strong>
+                    <label>Next Renewal Date</label>
+                    <strong>17 Dec 2025</strong>
+                </div>
+                <div class="profile-field">
+                    <label>Subscription Status</label>
+                    <strong>Paid</strong>
                 </div>
             </div>
         </div>
+
+        <div class="profile-content" id="tab-payments">
+            <section class="customer-profile-section">
+                <h2 class="customer-profile-section-title">Latest transaction</h2>
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <label>Transaction ID</label>
+                        <strong>TXN-908821</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Payment Method</label>
+                        <strong>UPI</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Payment Date</label>
+                        <strong>18 Jun 2025</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Amount</label>
+                        <strong>₹1,18,800</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Invoice</label>
+                        <strong>INV-2025-8891</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Status</label>
+                        <strong>Paid</strong>
+                    </div>
+                </div>
+                <button class="customer-invoice-button" type="button">
+                    <i class="bi bi-download" aria-hidden="true"></i>
+                    Download invoice
+                </button>
+            </section>
+        </div>
+
+        <div class="profile-content" id="tab-coupons">
+            <section class="customer-coupons">
+                <h2 class="customer-profile-section-title">Coupons for this customer</h2>
+                <p class="customer-coupons-help">Turn offers on or off for Elara Diamonds. Enabled coupons can be used at checkout.</p>
+
+                <div class="customer-coupon-list">
+                    <div class="customer-coupon-row">
+                        <span class="customer-coupon-code">WELCOME25</span>
+                        <div class="customer-coupon-description">
+                            <strong>First signup offer</strong>
+                            <span>₹2,500 off · Available once on the customer's first paid subscription</span>
+                        </div>
+                        <div class="customer-coupon-control">
+                            <button class="customer-coupon-toggle is-on" type="button" role="switch" aria-checked="true" aria-label="WELCOME25 coupon" data-code="WELCOME25">
+                                <span></span>
+                            </button>
+                            <span class="customer-coupon-state is-enabled">Enabled</span>
+                        </div>
+                    </div>
+                    <div class="customer-coupon-row">
+                        <span class="customer-coupon-code">ANNUAL10</span>
+                        <div class="customer-coupon-description">
+                            <strong>Annual plan offer</strong>
+                            <span>10% off · Applies when this customer selects annual billing</span>
+                        </div>
+                        <div class="customer-coupon-control">
+                            <button class="customer-coupon-toggle" type="button" role="switch" aria-checked="false" aria-label="ANNUAL10 coupon" data-code="ANNUAL10">
+                                <span></span>
+                            </button>
+                            <span class="customer-coupon-state">Disabled</span>
+                        </div>
+                    </div>
+                    <div class="customer-coupon-row">
+                        <span class="customer-coupon-code">FESTIVE15</span>
+                        <div class="customer-coupon-description">
+                            <strong>Festive promotion</strong>
+                            <span>15% off · Customer-specific promotional discount</span>
+                        </div>
+                        <div class="customer-coupon-control">
+                            <button class="customer-coupon-toggle" type="button" role="switch" aria-checked="false" aria-label="FESTIVE15 coupon" data-code="FESTIVE15">
+                                <span></span>
+                            </button>
+                            <span class="customer-coupon-state">Disabled</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="customer-coupon-notice" id="customerCouponNotice" aria-live="polite">
+                    <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
+                    <div>
+                        <strong id="customerCouponNoticeTitle">First signup coupon is enabled</strong>
+                        <span id="customerCouponNoticeText">WELCOME25 will be suggested on this customer's first subscription.</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="profile-content" id="tab-activity">
+            <ol class="customer-activity-timeline" aria-label="Customer activity">
+                <li class="customer-activity-item">
+                    <strong>Profile updated</strong>
+                    <span>Today, 10:42 AM</span>
+                </li>
+                <li class="customer-activity-item">
+                    <strong>Last login</strong>
+                    <span>Today, 9:16 AM</span>
+                </li>
+                <li class="customer-activity-item">
+                    <strong>Order ORD-10482 completed</strong>
+                    <span>18 June 2025</span>
+                </li>
+                <li class="customer-activity-item">
+                    <strong>Customer registered</strong>
+                    <span>11 June 2025</span>
+                </li>
+            </ol>
+        </div>
+
+        <div class="profile-content" id="tab-support">
+            <section class="customer-profile-section">
+                <h2 class="customer-profile-section-title">Previous support tickets</h2>
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <label>Ticket ID</label>
+                        <strong>TKT-4821</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Subject</label>
+                        <strong>Invoice tax mismatch</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Priority</label>
+                        <strong>High</strong>
+                    </div>
+                    <div class="profile-field">
+                        <label>Ticket Status</label>
+                        <strong>Resolved</strong>
+                    </div>
+                </div>
+            </section>
+        </div>
+
     </div>
 
+    <!-- FOOTER -->
     <div class="profile-footer">
-        <button id="drawerEditAdminBtn" type="button">
-            <i class="bi bi-pencil me-2"></i> Edit
+
+       
+
+        <button id="editProfileBtn" type="button">
+            <i class="bi bi-pencil me-2" id="editProfileIcon"></i><span id="editProfileLabel">Edit</span>
         </button>
+
+         <button id="saveProfileBtn" class="save-btn" type="button">
+            <i class="bi bi-check2 me-2"></i> Save changes
+        </button>
+
     </div>
+
 </div>
+
+
+
 @endpush
 
 @section('scripts')
@@ -508,59 +831,99 @@ document.addEventListener('DOMContentLoaded', function () {
     if (statusSelect) statusSelect.addEventListener('change', filterRows);
 
     // Drawer logic
-    const drawer = document.getElementById('adminProfileDrawer');
-    const overlay = document.getElementById('adminProfileOverlay');
-    const closeBtn = document.getElementById('closeAdminProfile');
+    const drawer = document.getElementById('profileDrawer');
+    const overlay = document.getElementById('profileOverlay');
+    const closeBtn = document.getElementById('closeProfile');
     let activeAdminData = null;
 
     function closeDrawer() {
+        if (!drawer || !overlay) return;
         drawer.classList.remove('active');
         overlay.classList.remove('active');
         document.body.style.overflow = '';
     }
 
-    document.querySelectorAll('.view-admin-drawer-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            activeAdminData = this.dataset;
-            const companyOrName = activeAdminData.company && activeAdminData.company !== '-' ? activeAdminData.company : activeAdminData.name;
-            document.getElementById('drawerAdminAvatar').textContent = (companyOrName || 'A').substring(0, 2).toUpperCase();
-            document.getElementById('drawerAdminBusiness').textContent = companyOrName;
-            document.getElementById('drawerAdminId').textContent = 'ADM-' + activeAdminData.id;
-            document.getElementById('drawerFieldName').textContent = activeAdminData.name;
-            document.getElementById('drawerFieldUsername').textContent = '@' + activeAdminData.username;
-            document.getElementById('drawerFieldEmail').textContent = activeAdminData.email;
-            document.getElementById('drawerFieldPhone').textContent = activeAdminData.phone;
-            document.getElementById('drawerFieldCompany').textContent = activeAdminData.company;
-            document.getElementById('drawerFieldDb').textContent = activeAdminData.dbname;
-            const loc = [activeAdminData.address, activeAdminData.city, activeAdminData.state, activeAdminData.pincode].filter(Boolean).join(', ') || '-';
-            document.getElementById('drawerFieldLocation').textContent = loc;
-            document.getElementById('drawerFieldCreated').textContent = activeAdminData.created;
+    function openAdminProfile(button) {
+        if (!drawer || !overlay) return;
 
-            const badge = document.getElementById('drawerAdminStatusBadge');
-            const isActive = (activeAdminData.status || '').toLowerCase() === 'active';
-            badge.className = 'status-badge ' + (isActive ? 'status-active' : 'status-expired');
-            badge.textContent = '● ' + (isActive ? 'Active' : 'Inactive');
+        activeAdminData = button.dataset;
+        const company = activeAdminData.company && activeAdminData.company !== '-'
+            ? activeAdminData.company
+            : activeAdminData.name;
+        const adminId = 'ADM-' + activeAdminData.id;
+        const status = (activeAdminData.status || 'inactive').toLowerCase();
+        const isActive = status === 'active';
+        const setText = function (id, value) {
+            const element = drawer.querySelector('#' + id);
+            if (element) element.textContent = value || '-';
+        };
 
-            drawer.classList.add('active');
-            overlay.classList.add('active');
-            document.body.style.overflow = 'hidden';
+        setText('profileAvatar', (company || 'A').trim().split(/\s+/).map(function (word) {
+            return word.charAt(0);
+        }).join('').substring(0, 2).toUpperCase());
+        setText('profileBusiness', company);
+        setText('profileCustomerId', adminId);
+        setText('profileStatus', '● ' + (isActive ? 'Active' : 'Inactive'));
+        setText('fieldOwner', activeAdminData.name);
+        setText('fieldCustomerId', adminId);
+        setText('fieldEmail', activeAdminData.email);
+        setText('fieldPhone', activeAdminData.phone);
+        setText('fieldStatus', isActive ? 'Active' : 'Inactive');
+        setText('fieldDate', activeAdminData.created);
+        setText('fieldLogin', 'Not available');
+        setText('fieldBusiness', company);
+
+        const statusBadge = drawer.querySelector('#profileStatus');
+        if (statusBadge) {
+            statusBadge.className = 'status-badge ' + (isActive ? 'status-active' : 'status-expired');
+        }
+
+        [
+            ['inputOwner', activeAdminData.name],
+            ['inputCustomerId', adminId],
+            ['inputEmail', activeAdminData.email],
+            ['inputPhone', activeAdminData.phone === 'N/A' ? '' : activeAdminData.phone],
+            ['inputStatus', isActive ? 'Active' : 'Inactive'],
+            ['inputDate', activeAdminData.created],
+            ['inputLogin', 'Not available'],
+            ['inputBusiness', company]
+        ].forEach(function (field) {
+            const input = drawer.querySelector('#' + field[0]);
+            if (input) input.value = field[1] || '';
         });
-    });
+
+        drawer.querySelectorAll('.profile-tab').forEach(function (tab) {
+            tab.classList.toggle('active', tab.dataset.tab === 'overview');
+        });
+        drawer.querySelectorAll('.profile-content').forEach(function (content) {
+            content.classList.toggle('active', content.id === 'tab-overview');
+        });
+
+        drawer.classList.add('active');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
 
     if (tableBody) {
         tableBody.addEventListener('click', function (event) {
+            const viewButton = event.target.closest('.view-admin-drawer-btn');
+            if (viewButton && tableBody.contains(viewButton)) {
+                openAdminProfile(viewButton);
+                return;
+            }
+
             const row = event.target.closest('tr[data-status]');
             if (!row || !tableBody.contains(row) || event.target.closest('button')) return;
 
-            const viewButton = row.querySelector('.view-admin-drawer-btn');
-            if (viewButton) viewButton.click();
+            const rowViewButton = row.querySelector('.view-admin-drawer-btn');
+            if (rowViewButton) openAdminProfile(rowViewButton);
         });
     }
 
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
     if (overlay) overlay.addEventListener('click', closeDrawer);
 
-    const drawerEditBtn = document.getElementById('drawerEditAdminBtn');
+    const drawerEditBtn = document.getElementById('editProfileBtn');
     if (drawerEditBtn) {
         drawerEditBtn.addEventListener('click', function () {
             if (!activeAdminData) return;

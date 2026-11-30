@@ -17,6 +17,7 @@ class DemoRequestController extends Controller
             'email'         => 'required|email|max:255',
             'phone'         => 'required|string|max:20',
             'business_name' => 'nullable|string|max:255',
+            'source'        => 'nullable|string|max:255',
             'message'       => 'required|string',
         ]);
 
@@ -25,6 +26,7 @@ class DemoRequestController extends Controller
             'email'         => $request->email,
             'phone'         => $request->phone,
             'business_name' => $request->business_name,
+            'source'        => $request->source,
             'message'       => $request->message,
             'status'        => 'Pending',
         ]);
