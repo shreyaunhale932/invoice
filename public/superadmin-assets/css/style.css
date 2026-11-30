@@ -7173,6 +7173,162 @@ textarea.cms-control {
     }
 }
 
+.staff-user-page,
+.staff-user-page .leads-table-card,
+.staff-user-page .leads-table-responsive {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.staff-user-page .leads-table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-color: #9aa8bb #edf1f6;
+}
+
+.staff-user-page .leads-table-responsive::-webkit-scrollbar-track {
+    background: #edf1f6;
+}
+
+.staff-user-page .leads-table-responsive::-webkit-scrollbar-thumb {
+    background: #9aa8bb;
+    border-radius: 4px;
+}
+
+@media (max-width: 576px) {
+    .staff-user-page {
+        padding: 12px;
+    }
+
+    .staff-user-page .leads-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .staff-user-page .leads-add-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .staff-user-page .staff-filter-card {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        padding: 14px;
+    }
+
+    .staff-user-page .staff-search-box {
+        grid-column: auto;
+        min-width: 0;
+    }
+
+    .staff-user-page .staff-filter-select,
+    .staff-user-page .staff-search-btn,
+    .staff-user-page .staff-refresh-btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .staff-user-page .leads-table-responsive {
+        overflow: visible;
+        scrollbar-width: none;
+    }
+
+    .staff-user-page .leads-table-responsive::-webkit-scrollbar {
+        display: none;
+    }
+
+    .staff-user-page .leads-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        white-space: normal;
+    }
+
+    .staff-user-page .leads-table thead {
+        display: none;
+    }
+
+    .staff-user-page .leads-table tbody {
+        display: grid;
+        gap: 12px;
+    }
+
+    .staff-user-page .leads-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 14px;
+        padding: 14px;
+        border: 1px solid #e7ebf2;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+    .staff-user-page .leads-table td,
+    .staff-user-page .leads-table td:first-child {
+        min-width: 0;
+        height: auto;
+        padding: 4px 0;
+        border: 0;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .staff-user-page .leads-table td:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .staff-user-page .leads-table td:nth-child(2)::before,
+    .staff-user-page .leads-table td:nth-child(3)::before,
+    .staff-user-page .leads-table td:nth-child(4)::before {
+        display: block;
+        margin-bottom: 4px;
+        color: #8290a5;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .staff-user-page .leads-table td:nth-child(2)::before {
+        content: "Staff ID";
+    }
+
+    .staff-user-page .leads-table td:nth-child(3)::before {
+        content: "Assigned role";
+    }
+
+    .staff-user-page .leads-table td:nth-child(4)::before {
+        content: "Status";
+    }
+
+    .staff-user-page .leads-table td:nth-child(5) {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 10px;
+        border-top: 1px solid #edf0f5;
+    }
+
+    .staff-user-page .staff-identity {
+        min-height: 0;
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .staff-user-page .staff-contact strong,
+    .staff-user-page .staff-contact small {
+        text-align: left;
+    }
+
+    .staff-user-page .leads-table-footer {
+        gap: 10px;
+        padding: 12px;
+    }
+}
+
 /* ============staff and used end======== */
 
 
