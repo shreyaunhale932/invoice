@@ -22,23 +22,23 @@ return new class extends Migration
         });
 
         $solutions = [
-            ['Invoice & Sell Management', 'Create invoices with GST, charges, and fast billing.', 'bi bi-cloud', false],
-            ['Purchase Management', 'Track vendor purchases, receipts, and stock.', 'bi bi-grid', false],
-            ['Karigar & Job Work', 'Manage artisan jobs, production, and weight reconciliation.', 'bi bi-credit-card', false],
-            ['Barcode & RFID Tagging', 'Identify jewellery and track stock accurately.', 'bi bi-people', false],
-            ['Discount & Scheme Management', 'Manage offers, loyalty rewards, and discounts.', 'bi bi-upc-scan', false],
-            ['Real-Time MIS Reports', 'Monitor sales, inventory, and business performance.', 'bi bi-book', false],
-            ['Multi-Branch Management', 'Manage multiple stores from one dashboard.', 'bi bi-tag', false],
-            ['Old Gold Exchange', 'Evaluate, weigh, and process old gold exchanges.', 'bi bi-box', true],
-            ['Inventory Management', 'Track jewellery stock by weight, purity, category, and location.', 'bi bi-box', true],
+            ['Invoice & Sell Management', 'Create invoices with GST, charges, and fast billing.', 'bi bi-cloud', false, '/invoice-and-solution'],
+            ['Purchase Management', 'Track vendor purchases, receipts, and stock.', 'bi bi-grid', false, '/purchase-management'],
+            ['Karigar & Job Work', 'Manage artisan jobs, production, and weight reconciliation.', 'bi bi-credit-card', false, '/karigar-and-job-work'],
+            ['Barcode & RFID Tagging', 'Identify jewellery and track stock accurately.', 'bi bi-people', false, '/barcode-and-rfid-tagging'],
+            ['Discount & Scheme Management', 'Manage offers, loyalty rewards, and discounts.', 'bi bi-upc-scan', false, '/discount-and-scheme-management'],
+            ['Real-Time MIS Reports', 'Monitor sales, inventory, and business performance.', 'bi bi-book', false, '/real-time-mis-report'],
+            ['Multi-Branch Management', 'Manage multiple stores from one dashboard.', 'bi bi-tag', false, '/multi-branch-management'],
+            ['Old Gold Exchange', 'Evaluate, weigh, and process old gold exchanges.', 'bi bi-box', true, '/old-gold-exchange'],
+            ['Inventory Management', 'Track jewellery stock by weight, purity, category, and location.', 'bi bi-box', true, '/inventory-management'],
         ];
 
         $timestamp = now();
-        foreach ($solutions as $index => [$title, $description, $iconClass, $highlighted]) {
+        foreach ($solutions as $index => [$title, $description, $iconClass, $highlighted, $url]) {
             DB::table('cms_solutions')->insert([
                 'title' => $title,
                 'description' => $description,
-                'url' => '/invoice-and-solution',
+                'url' => $url,
                 'icon_class' => $iconClass,
                 'sort_order' => $index + 1,
                 'highlighted' => $highlighted,

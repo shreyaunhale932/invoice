@@ -544,7 +544,7 @@ A focused executive mis workspace keeps transactions, exceptions and results eas
             </a>
 
             <!-- ITEM 3: INVOICE & SELL MANAGEMENT -->
-            <a href="{{ url('/invoice-and-solution') }}"
+            <a href="{{ route('invoiceandsolution') }}"
                class="jewel-related-card">
 
                 <div class="jewel-related-icon">

@@ -648,7 +648,7 @@
 
 
             <!-- Item 1 -->
-            <a href="{{ url('/invoice-and-solution') }}"
+            <a href="{{ route('inventorymanagement') }}"
                 class="jewel-related-card">
 
                 <div class="jewel-related-icon">
@@ -676,7 +676,7 @@
 
 
             <!-- Item 2 -->
-            <a href="{{ url('/invoice-and-solution') }}"
+            <a href="{{ route('invoiceandsolution') }}"
                 class="jewel-related-card">
 
                 <div class="jewel-related-icon">
@@ -704,7 +704,7 @@
 
 
             <!-- Item 3 -->
-            <a href="{{ url('/invoice-and-solution') }}"
+            <a href="{{ route('multibranchmanagement') }}"
                 class="jewel-related-card">
 
                 <div class="jewel-related-icon">

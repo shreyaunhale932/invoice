@@ -136,6 +136,8 @@ Route::middleware(['auth.check', 'checkUserRole:superadmin'])->group(function ()
     Route::put('/cms/ai-tools', [\App\Http\Controllers\CMSController::class, 'updateAiTools'])->name('superadmin.cms.ai-tools.update');
     Route::get('/cms/invoice-solution', [\App\Http\Controllers\CmsInvoiceSolutionPageController::class, 'edit'])->name('superadmin.cms.invoice-solution.edit');
     Route::put('/cms/invoice-solution', [\App\Http\Controllers\CmsInvoiceSolutionPageController::class, 'update'])->name('superadmin.cms.invoice-solution.update');
+    Route::get('/cms/purchase-management', [\App\Http\Controllers\CmsPurchaseManagementPageController::class, 'edit'])->name('superadmin.cms.purchase-management.edit');
+    Route::put('/cms/purchase-management', [\App\Http\Controllers\CmsPurchaseManagementPageController::class, 'update'])->name('superadmin.cms.purchase-management.update');
     Route::resource('/cms/solutions', \App\Http\Controllers\CmsSolutionController::class)
         ->names('superadmin.cms.solutions')
         ->except(['show']);

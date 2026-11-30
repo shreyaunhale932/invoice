@@ -5,6 +5,8 @@
     @php
         $editorContent = $content;
         unset($editorContent['hero']['image'], $editorContent['dashboard']['image']);
+        $formAction = $formAction ?? route('superadmin.cms.invoice-solution.update');
+        $pageTitle = $pageTitle ?? 'Edit Invoice & Solution Page';
 
         $sectionTitles = [
             'hero' => 'Hero',
@@ -20,7 +22,7 @@
         <div class="content container-fluid">
             <div class="page-header">
                 <div class="content-page-header">
-                    <h5>Edit Invoice &amp; Solution Page</h5>
+                    <h5>{{ $pageTitle }}</h5>
                     <!-- <p class="text-muted mb-0">Edit page text and images. Related headings, FAQ and call-to-action text, buttons, and icons are fixed; related cards are managed in Our Solutions.</p> -->
                 </div>
             </div>
@@ -32,7 +34,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('superadmin.cms.invoice-solution.update') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 

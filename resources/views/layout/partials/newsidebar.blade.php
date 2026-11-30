@@ -115,6 +115,12 @@
                             <span>Invoice &amp; Solution Page</span>
                         </a>
                     </li>
+                    <li class="{{ Request::is('cms/purchase-management*') ? 'active' : '' }}">
+                        <a href="{{ route('superadmin.cms.purchase-management.edit') }}">
+                            <i class="fe fe-shopping-bag"></i>
+                            <span>Purchase Management Page</span>
+                        </a>
+                    </li>
                     <li class="{{ Request::is('cms/ai-tools*') ? 'active' : '' }}">
                         <a href="{{ route('superadmin.cms.ai-tools.edit') }}">
                             <i class="fe fe-zap"></i>

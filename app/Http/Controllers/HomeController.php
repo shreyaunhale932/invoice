@@ -17,6 +17,7 @@ use App\Models\CmsPricingPlan;
 use App\Models\CmsPricingComparisonSetting;
 use App\Models\CmsPricingSetting;
 use App\Models\CmsInvoiceSolutionPage;
+use App\Models\CmsPurchaseManagementPage;
 use App\Models\CmsSolution;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CmsBanner;
@@ -625,7 +626,53 @@ class HomeController extends Controller
     }
            public function purchasemanagement(Request $request)
     {
-        return view('invoice_front.purchase-management');
+        $page = CmsPurchaseManagementPage::firstOrCreate(
+            [],
+            ['content' => CmsPurchaseManagementPage::defaultContent()]
+        );
+        $defaults = CmsPurchaseManagementPage::defaultContent();
+        $pageContent = array_replace_recursive(
+            $defaults,
+            $page->content ?? []
+        );
+        $faqs = Faq::orderBy('id')->limit(4)->get();
+        $relatedSolutionConfig = [
+            'Inventory Management' => [
+                'url' => '/inventory-management',
+                'icon' => 'bi bi-grid-3x3-gap',
+            ],
+            'Barcode & RFID Tagging' => [
+                'url' => '/barcode-and-rfid-tagging',
+                'icon' => 'bi bi-upc-scan',
+            ],
+            'Real-Time MIS Reports' => [
+                'url' => '/real-time-mis-report',
+                'icon' => 'bi bi-bar-chart-line',
+            ],
+        ];
+        $solutionsByTitle = CmsSolution::whereIn('title', array_keys($relatedSolutionConfig))
+            ->where('is_active', true)
+            ->get()
+            ->keyBy('title');
+        $relatedSolutions = collect($relatedSolutionConfig)
+            ->map(function ($config, $title) use ($solutionsByTitle) {
+                $solution = $solutionsByTitle->get($title);
+
+                if ($solution) {
+                    $solution->setAttribute('page_url', $config['url']);
+                    $solution->setAttribute('page_icon', $config['icon']);
+                }
+
+                return $solution;
+            })
+            ->filter()
+            ->values();
+
+        return view('invoice_front.purchase-management', [
+            'pageContent' => $pageContent,
+            'faqs' => $faqs,
+            'relatedSolutions' => $relatedSolutions,
+        ]);
     }
            public function karigarandjobwork(Request $request)
     {

@@ -51,8 +51,8 @@
                 <label for="url" class="form-label">Destination URL</label>
                 <input id="url" name="url" type="text"
                     class="form-control @error('url') is-invalid @enderror"
-                    value="{{ old('url', $solution->url ?? '/invoice-and-solution') }}"
-                    placeholder="/invoice-and-solution or https://example.com" maxlength="2048" required>
+                    value="{{ old('url', $solution->url ?? '') }}"
+                    placeholder="/your-solution-page or https://example.com" maxlength="2048" required>
                 @error('url')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror

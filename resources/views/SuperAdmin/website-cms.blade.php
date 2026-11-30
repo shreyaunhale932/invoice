@@ -144,6 +144,16 @@
                     <div class="col-md-6">
                         <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
                             <div>
+                                <h6 class="fw-semibold mb-1">Purchase Management Page</h6>
+                                <p class="text-muted small mb-3">Edit the purchase management page text, features, workflow, and images.</p>
+                            </div>
+                            <a href="{{ route('superadmin.cms.purchase-management.edit') }}" class="outline-btn text-decoration-none text-center">Manage Purchase Page</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
                                 <h6 class="fw-semibold mb-1">FAQs, Testimonials &amp; Videos</h6>
                                 <p class="text-muted small mb-3">Keep customer stories, FAQs, and tutorial videos up to date.</p>
                             </div>

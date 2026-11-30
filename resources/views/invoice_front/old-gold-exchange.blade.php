@@ -447,7 +447,7 @@ A focused exchange valuation workspace keeps transactions, exceptions and result
         <div class="jewel-related-list">
 
             <!-- ITEM 1 -->
-            <a href="{{ url('/invoice-and-solution') }}"
+            <a href="{{ route('invoiceandsolution') }}"
                class="jewel-related-card">
 
                 <div class="jewel-related-icon">

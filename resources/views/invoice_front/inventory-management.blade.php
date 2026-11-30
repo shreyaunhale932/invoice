@@ -700,7 +700,7 @@ A focused inventory overview workspace keeps transactions, exceptions and result
         <div class="jewel-related-list">
 
             <!-- Item 1 -->
-             <a href="{{ url('/invoice-and-solution') }}"
+             <a href="{{ route('barcodeandrfidtagging') }}"
                 class="jewel-related-card">
 
                 <div class="jewel-related-icon">

@@ -272,55 +272,55 @@
                     @endif
                 </a>
             @empty
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('invoiceandsolution') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-receipt-cutoff"></i></div>
                     <h3>Invoice &amp; Sell Management</h3>
                     <p class="paragraph">Create jewellery-specific invoices with making charges, stone values, GST and fast POS billing.</p>
                     <span class="feature-badge">1,280+ invoices/day</span>
                 </a>
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('purchasemanagement') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-bag-check"></i></div>
                     <h3>Purchase Management</h3>
                     <p>Record vendor purchases, metal receipts and inward stock with full traceability.</p>
                     <span class="feature-badge">Full vendor tracking</span>
                 </a>
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('karigarandjobwork') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-person-gear"></i></div>
                     <h3>Karigar &amp; Job Work</h3>
                     <p>Issue raw gold to karigars, track job work progress, and record receipts with weight reconciliation.</p>
                     <span class="feature-badge">Gold issue &amp; receipt</span>
                 </a>
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('barcodeandrfidtagging') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-upc-scan"></i></div>
                     <h3>Barcode &amp; RFID Tagging</h3>
                     <p>Tag every jewellery piece with barcode or RFID for instant identification and stock accuracy.</p>
                     <span class="feature-badge">Instant item ID</span>
                 </a>
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('discountandschememanagement') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-gear"></i></div>
                     <h3>Discount &amp; Scheme Management</h3>
                     <p>Configure seasonal offers, loyalty discounts and jewellery scheme plans for customers.</p>
                     <span class="feature-badge">Smart pricing rules</span>
                 </a>
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('realtimemisreport') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
                     <h3>Real-Time MIS Reports</h3>
                     <p>Access live sales, inventory, profitability and business performance reports at any time.</p>
                     <span class="feature-badge">Live data, always</span>
                 </a>
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('multibranchmanagement') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-diagram-3"></i></div>
                     <h3>Multi-Branch Management</h3>
                     <p>Run multiple store locations from one dashboard with centralized inventory and reporting.</p>
                     <span class="feature-badge">All branches, one view</span>
                 </a>
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('oldgoldexchange') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-arrow-left-right"></i></div>
                     <h3>Old Gold Exchange</h3>
                     <p>Evaluate, weigh and process old gold or jewellery exchange with accurate valuations.</p>
                     <span class="feature-badge">Exchange &amp; valuation</span>
                 </a>
-                <a href="{{ url('/invoice-and-solution') }}" class="feature-card">
+                <a href="{{ route('inventorymanagement') }}" class="feature-card">
                     <div class="feature-icon"><i class="bi bi-grid"></i></div>
                     <h3>Inventory Management</h3>
                     <p>Track jewellery stock by weight, purity, category and location across your entire business.</p>
