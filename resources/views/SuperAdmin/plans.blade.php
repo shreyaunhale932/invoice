@@ -24,8 +24,8 @@
         <span class="save-label">Save 20%</span>
         <div class="billing-switch" role="group" aria-label="Billing period">
             <button class="billing-option active" type="button" data-period="monthly">Monthly</button>
-            <button class="billing-option" type="button" data-period="quarterly">Quarterly</button>
-            <button class="billing-option" type="button" data-period="halfyearly">Half-Yearly</button>
+            <!-- <button class="billing-option" type="button" data-period="quarterly">Quarterly</button>
+            <button class="billing-option" type="button" data-period="halfyearly">Half-Yearly</button> -->
             <button class="billing-option" type="button" data-period="yearly">Yearly</button>
         </div>
     </div>

@@ -89,7 +89,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="customer-table" id="customersAdminTable">
+            <table class="customer-table admin-customer-table" id="customersAdminTable">
                 <thead>
                     <tr>
                         <th>User / Admin</th>
@@ -546,6 +546,16 @@ document.addEventListener('DOMContentLoaded', function () {
             document.body.style.overflow = 'hidden';
         });
     });
+
+    if (tableBody) {
+        tableBody.addEventListener('click', function (event) {
+            const row = event.target.closest('tr[data-status]');
+            if (!row || !tableBody.contains(row) || event.target.closest('button')) return;
+
+            const viewButton = row.querySelector('.view-admin-drawer-btn');
+            if (viewButton) viewButton.click();
+        });
+    }
 
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
     if (overlay) overlay.addEventListener('click', closeDrawer);

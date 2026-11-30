@@ -84,7 +84,7 @@
         </div>
 
         <div class="ticket-table-wrapper">
-            <table class="ticket-table">
+            <table class="ticket-table ">
                 <thead>
                     <tr>
                         <th>TICKET ID <i class="bi bi-arrow-down-up"></i></th>

@@ -85,7 +85,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="customer-table">
+            <table class="customer-table coupon-offer-table">
                 <thead>
                     <tr>
                         <th>Coupon code</th>
@@ -259,7 +259,7 @@
 
 @push('modals')
 <!-- ================= CREATE / EDIT COUPON MODAL ================= -->
-<div class="modal fade" id="customerModal" tabindex="-1" aria-labelledby="customerModalTitle" aria-hidden="true">
+<!-- <div class="modal fade" id="customerModal" tabindex="-1" aria-labelledby="customerModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered create-ticket-dialog">
         <div class="modal-content create-ticket-modal">
             <div class="modal-header create-ticket-header">
@@ -304,8 +304,72 @@
             </div>
         </div>
     </div>
-</div>
+</div> -->
+<div class="modal fade" id="customerModal" tabindex="-1" aria-labelledby="customerModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered create-ticket-dialog">
+        <div class="modal-content create-ticket-modal">
+            <div class="modal-header create-ticket-header">
+                <div class="create-ticket-icon">
+                    <i class="bi bi-plus-lg"></i>
+                </div>
+                <div class="create-ticket-heading">
+                    <h4 id="customerModalTitle">Create Coupon</h4>
+                    <p>Configure a new global coupon or promotional offer.</p>
+                </div>
+                <button type="button" class="ticket-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
 
+            <div class="modal-body create-ticket-body">
+                <form id="customerForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="couponCode" class="ticket-form-label">Coupon Code <span>*</span></label>
+                            <input id="couponCode" name="couponCode" type="text" class="form-control ticket-form-control" placeholder="SAVE20" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="couponTitle" class="ticket-form-label">Title <span>*</span></label>
+                            <input id="couponTitle" name="couponTitle" type="text" class="form-control ticket-form-control" placeholder="Save 20% on all orders" required>
+                        </div>
+                        <div class="col-md-12">
+                            <label for="couponDescription" class="ticket-form-label">Description</label>
+                            <textarea id="couponDescription" name="couponDescription" class="form-control ticket-form-control" rows="3"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="discountType" class="ticket-form-label">Discount Type <span>*</span></label>
+                            <select id="discountType" name="discountType" class="form-select ticket-form-control" required>
+                                <option value="percentage">Select Type</option>
+                            <option value="percentage">% Off</option>
+                                <option value="flat">Flat off</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="firstOrderOnly" name="firstOrderOnly">
+                                <label class="form-check-label" for="firstOrderOnly">First Order Only</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label for="validPeriod" class="ticket-form-label">* Valid Period</label>
+                            <div class="input-group">
+                                <input type="date" class="form-control ticket-form-control" aria-label="Start date">
+                                <span class="input-group-text">-</span>
+                                <input type="date" class="form-control ticket-form-control" aria-label="End date">
+                                <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer create-ticket-footer">
+                <button type="button" class="ticket-cancel-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="customerForm" class="ticket-save-btn">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- ================= PROFILE OVERLAY & DRAWER ================= -->
 <div class="profile-overlay" id="profileOverlay"></div>
 
@@ -411,20 +475,52 @@
         <div class="profile-content" id="tab-usage">
             <div class="coupon-offer-grid coupon-usage-grid">
                 <div class="coupon-offer-field">
-                    <span>Redemptions</span>
-                    <strong id="couponUsageCount">184</strong>
+                    <span>Coupon code</span>
+                    <strong>ANNUAL10</strong>
                 </div>
                 <div class="coupon-offer-field">
-                    <span>Usage limit</span>
-                    <strong id="couponUsageLimit">500</strong>
+                    <span>Total usage
+                    </span>
+                    <strong>500 / 184
+                    </strong>
                 </div>
                 <div class="coupon-offer-field">
-                    <span>Per customer</span>
-                    <strong id="couponUsagePerCustomer">1</strong>
+                    <span>Discount value</span>
+                    <strong>10%</strong>
                 </div>
+
+
                 <div class="coupon-offer-field">
-                    <span>Validity</span>
-                    <strong id="couponUsageValidity">01 Jun — 30 Jun 2025</strong>
+                    <span>
+
+                        Applicable plans</span>
+                    <strong>
+
+                        Premium, Enterprise
+                    </strong>
+                </div>
+
+                <div class="coupon-offer-field">
+                    <span>
+
+                        Minimum purchase
+                    </span>
+                    <strong id="couponUsageValidity">
+
+                        ₹25,000
+                    </strong>
+                </div>
+
+                <div class="coupon-offer-field">
+                    <span>
+
+                        Validity
+                    </span>
+                    <strong>
+
+                        01 Jun — 30 Jun 2025
+
+                    </strong>
                 </div>
             </div>
         </div>

@@ -1267,7 +1267,7 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function () {
   const customerSearch = document.getElementById('customerSearch')
   const addCustomerButton = document.getElementById('addCustomerBtn')
-  if (!customerSearch) return
+  if (!customerSearch || !document.getElementById('profileDrawer')) return
 
   /* ================= SEARCH ================= */
 
@@ -1357,7 +1357,6 @@ document.addEventListener('DOMContentLoaded', function () {
       const couponCode = couponCodeField.textContent.trim()
       const couponName = cells[1].textContent.trim()
       const eligibility = cells[7].textContent.trim()
-      const usage = cells[5].textContent.split('/')
       const statusLabel = row.querySelector('.coupon-enable-label')
       const status = statusLabel ? statusLabel.textContent.trim() : 'Enabled'
       const enabled = status.toLowerCase() === 'enabled'
@@ -1378,15 +1377,6 @@ document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('couponDetailEligibility').textContent = eligibility
       document.getElementById('couponDetailPlans').textContent =
         cells[8].textContent.trim()
-      document.getElementById('couponUsageCount').textContent =
-        usage.length > 1 ? usage[1].trim() : '0'
-      document.getElementById('couponUsageLimit').textContent =
-        usage[0].trim()
-      document.getElementById('couponUsagePerCustomer').textContent =
-        cells[6].textContent.trim()
-      document.getElementById('couponUsageValidity').textContent =
-        cells[4].textContent.trim()
-
       setCouponDetailToggle('enabled', enabled)
       setCouponDetailToggle(
         'firstSignupOnly',
@@ -1488,6 +1478,22 @@ document.addEventListener('DOMContentLoaded', function () {
     })
   })
 
+  const customerTableBody = document.getElementById('customerTableBody')
+  if (customerTableBody) {
+    customerTableBody.addEventListener('click', function (event) {
+      const row = event.target.closest('tr')
+      if (
+        !row ||
+        !customerTableBody.contains(row) ||
+        !row.querySelector('.coupon-code') ||
+        event.target.closest('button')
+      ) return
+
+      const viewButton = row.querySelector('.view-customer')
+      if (viewButton) openCustomerProfile(viewButton)
+    })
+  }
+
   document.getElementById('closeProfile').addEventListener('click', closeCustomerProfile)
   profileOverlay.addEventListener('click', closeCustomerProfile)
 
@@ -1568,8 +1574,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('profileStatus'),
         isEnabled ? 'Active' : 'Disabled'
       )
-      document.getElementById('couponUsagePerCustomer').textContent =
-        couponRow.cells[6].textContent.trim()
       return
     }
 
@@ -1848,6 +1852,58 @@ document.addEventListener('DOMContentLoaded', function () {
     : null
   let activeOrderButton = null
 
+  function renderOrderTimeline (orderDate, paymentStatus, deliveryStatus) {
+    const timeline = profileDrawer.querySelector('#orderTimeline')
+    if (!timeline) return
+
+    const payment = paymentStatus.toLowerCase()
+    const delivery = deliveryStatus.toLowerCase()
+    const isCancelled = delivery === 'cancelled'
+    const isCompleted = delivery === 'completed'
+    const isProcessing = delivery === 'processing' || isCompleted
+    const isPaymentConfirmed = payment === 'paid' || payment === 'refunded'
+    const events = [
+      {
+        title: isCancelled ? 'Order cancelled' : 'Order completed',
+        complete: isCompleted || isCancelled,
+        current: !isCompleted && !isCancelled && !isProcessing
+      },
+      {
+        title: isPaymentConfirmed ? 'Payment confirmed' : 'Payment pending',
+        complete: isPaymentConfirmed,
+        current: !isPaymentConfirmed && !isCancelled
+      },
+      {
+        title: 'Order processing started',
+        complete: isProcessing,
+        current: delivery === 'processing'
+      },
+      {
+        title: 'Order placed',
+        complete: true,
+        current: false
+      }
+    ]
+
+    timeline.replaceChildren(...events.map(function (event) {
+      const item = document.createElement('li')
+      item.className = 'order-timeline-item'
+      if (event.complete) item.classList.add('is-complete')
+      if (event.current) item.classList.add('is-current')
+
+      const title = document.createElement('strong')
+      title.className = 'order-timeline-title'
+      title.textContent = event.title
+
+      const date = document.createElement('time')
+      date.className = 'order-timeline-date'
+      date.textContent = orderDate
+
+      item.append(title, date)
+      return item
+    }))
+  }
+
   if (customerSearch) {
     customerSearch.addEventListener('input', function () {
       const searchValue = this.value.toLowerCase()
@@ -1875,11 +1931,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   orderTableBody.addEventListener('click', function (event) {
-    const viewButton = event.target.closest('.view-customer')
-    if (!viewButton || !orderTableBody.contains(viewButton)) return
+    const row = event.target.closest('tr')
+    if (!row || !orderTableBody.contains(row)) return
+
+    const viewButton = event.target.closest('.view-customer') || row.querySelector('.view-customer')
+    if (!viewButton) return
 
     activeOrderButton = viewButton
-    const cells = viewButton.closest('tr').cells
+    const cells = row.cells
     const getCellText = index => cells[index].textContent.trim().replace(/^●\s*/, '')
 
     document.getElementById('profileBusiness').textContent = getCellText(1)
@@ -1902,6 +1961,7 @@ document.addEventListener('DOMContentLoaded', function () {
     Object.keys(orderOverview).forEach(function (fieldId) {
       document.getElementById(fieldId).textContent = orderOverview[fieldId]
     })
+    renderOrderTimeline(orderOverview.orderOverviewDate, orderOverview.orderOverviewPayment, orderOverview.orderOverviewDelivery)
 
     profileDrawer.classList.add('active')
     profileOverlay.classList.add('active')
@@ -1945,7 +2005,11 @@ document.addEventListener('DOMContentLoaded', function () {
       if (customerField) customerField.textContent = owner
       document.getElementById('orderOverviewProduct').textContent = title
       document.getElementById('orderOverviewDelivery').textContent = status
-
+      renderOrderTimeline(
+        document.getElementById('orderOverviewDate').textContent,
+        document.getElementById('orderOverviewPayment').textContent,
+        status
+      )
       orderEditModal.hide()
     })
   }
@@ -1960,6 +2024,19 @@ document.addEventListener('DOMContentLoaded', function () {
   const profileOverlay = document.getElementById('subscriberProfileOverlay')
   const subscriberEditForm = document.getElementById('subscriberEditForm')
   const subscriberEditModalElement = document.getElementById('subscriberEditModal')
+  const extendSubscriptionButton = document.getElementById('extendSubscriptionBtn')
+  const pauseSubscriptionButton = document.getElementById('pauseSubscriptionBtn')
+  const cancelSubscriptionButton = document.getElementById('cancelSubscriptionBtn')
+  const extendSubscriptionModalElement = document.getElementById('extendSubscriptionModal')
+  const pauseSubscriptionModalElement = document.getElementById('pauseSubscriptionModal')
+  const cancelSubscriptionModalElement = document.getElementById('cancelSubscriptionModal')
+  const extensionDaysInput = document.getElementById('subscriberExtensionDays')
+  const currentExpiryLabel = document.getElementById('subscriberCurrentExpiry')
+  const newExpiryLabel = document.getElementById('subscriberNewExpiry')
+  const extensionError = document.getElementById('subscriberExtensionError')
+  const confirmExtensionButton = document.getElementById('confirmExtendSubscriptionBtn')
+  const confirmPauseButton = document.getElementById('confirmPauseSubscriptionBtn')
+  const confirmCancelButton = document.getElementById('confirmCancelSubscriptionBtn')
 
   if (!subscriberSearch || !subscriberTableBody || !profileDrawer || !profileOverlay) return
 
@@ -1970,32 +2047,85 @@ document.addEventListener('DOMContentLoaded', function () {
     if (element) element.textContent = value
   }
 
+  function updateSubscriptionActionButtons (row) {
+    const status = (row.dataset.subscriptionStatus || '').toLowerCase()
+    const isPaused = status === 'paused'
+    const isCancelled = status === 'cancelled'
+
+    if (pauseSubscriptionButton) {
+      const label = pauseSubscriptionButton.querySelector('span')
+      const icon = pauseSubscriptionButton.querySelector('i')
+      if (label) label.textContent = isPaused ? 'Resume Subscription' : 'Pause Subscription'
+      if (icon) icon.className = isPaused ? 'bi bi-play-circle' : 'bi bi-pause-circle'
+      pauseSubscriptionButton.disabled = isCancelled
+    }
+
+    if (extendSubscriptionButton) extendSubscriptionButton.disabled = isCancelled
+    if (cancelSubscriptionButton) cancelSubscriptionButton.disabled = isCancelled
+  }
+
+  function parseSubscriberDate (value) {
+    const match = value.trim().match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/)
+    if (!match) return null
+
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+    const month = months.indexOf(match[2].toLowerCase())
+    if (month < 0) return null
+
+    const date = new Date(Number(match[3]), month, Number(match[1]))
+    if (
+      date.getFullYear() !== Number(match[3]) ||
+      date.getMonth() !== month ||
+      date.getDate() !== Number(match[1])
+    ) return null
+
+    return date
+  }
+
+  function formatSubscriberDate (date) {
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    })
+  }
+
+  function updateExtensionPreview () {
+    if (!activeSubscriberRow || !extensionDaysInput || !newExpiryLabel || !confirmExtensionButton) return
+
+    const expiry = parseSubscriberDate(activeSubscriberRow.cells[6].textContent)
+    const days = Number(extensionDaysInput.value)
+    const newExpiry = expiry && Number.isInteger(days) && days > 0
+      ? new Date(expiry)
+      : null
+
+    if (newExpiry) newExpiry.setDate(newExpiry.getDate() + days)
+    if (!newExpiry || Number.isNaN(newExpiry.getTime())) {
+      if (extensionError) {
+        extensionError.textContent = 'Enter a valid expiry date and a number of days greater than zero.'
+        extensionError.hidden = false
+      }
+      newExpiryLabel.textContent = '—'
+      confirmExtensionButton.disabled = true
+      return
+    }
+
+    if (extensionError) {
+      extensionError.textContent = ''
+      extensionError.hidden = true
+    }
+    newExpiryLabel.textContent = formatSubscriberDate(newExpiry)
+    confirmExtensionButton.disabled = false
+  }
+
   function renderSubscriberProfile (row) {
     const cells = row.cells
     const customerName = cells[1].textContent.trim()
-    const email = cells[2].textContent.trim()
-    const paymentBadge = cells[8].querySelector('.status-badge')
-    const paymentStatus = paymentBadge
-      ? paymentBadge.textContent.trim().replace(/^●\s*/, '')
-      : cells[8].textContent.trim()
     const subscriptionStatus = row.dataset.subscriptionStatus || 'Active'
 
     setProfileText('subscriberProfileName', customerName)
     setProfileText('subscriberProfileId', cells[0].textContent.trim())
     setProfileText('subscriberProfileAvatar', customerName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase())
-    setProfileText('subscriberOverviewId', cells[0].textContent.trim())
-    setProfileText('subscriberOverviewPlan', cells[3].textContent.trim())
-    setProfileText('subscriberOverviewAmount', cells[4].textContent.trim())
-    setProfileText('subscriberOverviewStartDate', cells[5].textContent.trim())
-    setProfileText('subscriberOverviewExpiryDate', cells[6].textContent.trim())
-    setProfileText('subscriberOverviewRenewalDate', cells[7].textContent.trim())
-    setProfileText('subscriberOverviewSubscriptionStatus', subscriptionStatus)
-    setProfileText('subscriberOverviewPaymentStatus', paymentStatus)
-    setProfileText('fieldPersonalOwner', customerName)
-    setProfileText('fieldPersonalEmail', email)
-    setProfileText('fieldPersonalPhone', '—')
-    setProfileText('fieldOrders', cells[4].textContent.trim())
-    setProfileText('fieldPaymentStatus', paymentStatus)
 
     const profileStatus = document.getElementById('subscriberProfileStatus')
     if (profileStatus) {
@@ -2005,10 +2135,13 @@ document.addEventListener('DOMContentLoaded', function () {
         active: 'status-active',
         trial: 'status-trial',
         expired: 'status-expired',
-        expiring: 'status-expiring'
+        expiring: 'status-expiring',
+        paused: 'status-trial',
+        cancelled: 'status-expired'
       }
       profileStatus.classList.add(statusClasses[subscriptionStatus.toLowerCase()] || 'status-trial')
     }
+    updateSubscriptionActionButtons(row)
   }
 
   function closeSubscriberProfile () {
@@ -2040,10 +2173,12 @@ document.addEventListener('DOMContentLoaded', function () {
     })
   })
 
-  subscriberTableBody.querySelectorAll('.view-subscriber').forEach(button => {
-    button.addEventListener('click', function () {
-      openSubscriberProfile(button)
-    })
+  subscriberTableBody.addEventListener('click', function (event) {
+    const row = event.target.closest('tr')
+    if (!row || !subscriberTableBody.contains(row)) return
+
+    const button = row.querySelector('.view-subscriber')
+    if (button) openSubscriberProfile(button)
   })
 
   const closeButton = document.getElementById('closeSubscriberProfile')
@@ -2059,6 +2194,115 @@ document.addEventListener('DOMContentLoaded', function () {
       if (content) content.classList.add('active')
     })
   })
+
+  function getSubscriberActionModal (element) {
+    if (!window.bootstrap || !window.bootstrap.Modal) {
+      console.error('Bootstrap Modal is unavailable.')
+      return null
+    }
+
+    return window.bootstrap.Modal.getOrCreateInstance(element)
+  }
+
+  ;[
+    extendSubscriptionModalElement,
+    pauseSubscriptionModalElement,
+    cancelSubscriptionModalElement
+  ].forEach(function (modalElement) {
+    if (!modalElement) return
+    modalElement.addEventListener('hidden.bs.modal', function () {
+      if (profileDrawer.classList.contains('active')) {
+        document.body.style.overflow = 'hidden'
+      }
+    })
+  })
+
+  if (extendSubscriptionButton && extendSubscriptionModalElement) {
+    extendSubscriptionButton.addEventListener('click', function () {
+      if (!activeSubscriberRow || extendSubscriptionButton.disabled) return
+      if (currentExpiryLabel) {
+        currentExpiryLabel.textContent = activeSubscriberRow.cells[6].textContent.trim()
+      }
+      if (extensionDaysInput) extensionDaysInput.value = '7'
+      updateExtensionPreview()
+
+      const modal = getSubscriberActionModal(extendSubscriptionModalElement)
+      if (modal) modal.show()
+    })
+  }
+
+  if (extensionDaysInput) {
+    extensionDaysInput.addEventListener('input', updateExtensionPreview)
+  }
+
+  if (confirmExtensionButton) {
+    confirmExtensionButton.addEventListener('click', function () {
+      if (!activeSubscriberRow || confirmExtensionButton.disabled || !newExpiryLabel) return
+
+      const newExpiry = newExpiryLabel.textContent
+      activeSubscriberRow.cells[6].textContent = newExpiry
+      activeSubscriberRow.cells[7].textContent = newExpiry
+
+      const expiryField = profileDrawer.querySelector('[data-subscriber-expiry]')
+      const renewalField = profileDrawer.querySelector('[data-subscriber-renewal]')
+      if (expiryField) expiryField.textContent = newExpiry
+      if (renewalField) renewalField.textContent = newExpiry
+
+      const modal = getSubscriberActionModal(extendSubscriptionModalElement)
+      if (modal) modal.hide()
+    })
+  }
+
+  if (pauseSubscriptionButton && pauseSubscriptionModalElement) {
+    pauseSubscriptionButton.addEventListener('click', function () {
+      if (!activeSubscriberRow || pauseSubscriptionButton.disabled) return
+
+      if ((activeSubscriberRow.dataset.subscriptionStatus || '').toLowerCase() === 'paused') {
+        activeSubscriberRow.dataset.subscriptionStatus =
+          activeSubscriberRow.dataset.statusBeforePause || 'Active'
+        delete activeSubscriberRow.dataset.statusBeforePause
+        renderSubscriberProfile(activeSubscriberRow)
+        return
+      }
+
+      const modal = getSubscriberActionModal(pauseSubscriptionModalElement)
+      if (modal) modal.show()
+    })
+  }
+
+  if (confirmPauseButton) {
+    confirmPauseButton.addEventListener('click', function () {
+      if (!activeSubscriberRow) return
+      activeSubscriberRow.dataset.statusBeforePause =
+        activeSubscriberRow.dataset.subscriptionStatus || 'Active'
+      activeSubscriberRow.dataset.subscriptionStatus = 'Paused'
+      renderSubscriberProfile(activeSubscriberRow)
+
+      const modal = getSubscriberActionModal(pauseSubscriptionModalElement)
+      if (modal) modal.hide()
+    })
+  }
+
+  if (cancelSubscriptionButton && cancelSubscriptionModalElement) {
+    cancelSubscriptionButton.addEventListener('click', function () {
+      if (!activeSubscriberRow || cancelSubscriptionButton.disabled) return
+
+      const modal = getSubscriberActionModal(cancelSubscriptionModalElement)
+      if (modal) modal.show()
+    })
+  }
+
+  if (confirmCancelButton) {
+    confirmCancelButton.addEventListener('click', function () {
+      if (!activeSubscriberRow) return
+      activeSubscriberRow.dataset.subscriptionStatus = 'Cancelled'
+      delete activeSubscriberRow.dataset.statusBeforePause
+      renderSubscriberProfile(activeSubscriberRow)
+
+      const modal = getSubscriberActionModal(cancelSubscriptionModalElement)
+      if (modal) modal.hide()
+    })
+  }
 
   const editProfileButton = document.getElementById('editSubscriberProfileBtn')
   if (editProfileButton && subscriberEditForm && subscriberEditModalElement) {
@@ -2101,11 +2345,12 @@ document.addEventListener('DOMContentLoaded', function () {
 // ===================== ADMIN TEAM PAGE =====================
 
 document.addEventListener('DOMContentLoaded', function () {
+  const adminTeamPage = document.querySelector('.admin-team-page')
   const leadsTableBody = document.getElementById('leadsTableBody')
   const profileDrawer = document.getElementById('profileDrawer')
   const profileOverlay = document.getElementById('profileOverlay')
 
-  if (!leadsTableBody || !profileDrawer || !profileOverlay) return
+  if (!adminTeamPage || !leadsTableBody || !profileDrawer || !profileOverlay) return
 
   function closeCustomerProfile () {
     profileDrawer.classList.remove('active')
@@ -2114,10 +2359,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   leadsTableBody.addEventListener('click', function (event) {
-    const viewButton = event.target.closest('.admin-team-view-button')
-    if (!viewButton) return
+    const row = event.target.closest('tr')
+    if (!row || !leadsTableBody.contains(row)) return
 
-    const row = viewButton.closest('tr')
     const cells = row.cells
     const adminName = row.querySelector('.admin-team-contact strong').textContent.trim()
     const email = row.querySelector('.admin-team-contact small').textContent.trim()
@@ -2416,8 +2660,11 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   tableBody.addEventListener('click', function (event) {
-    const button = event.target.closest('.view-customer')
-    if (button && tableBody.contains(button)) {
+    const row = event.target.closest('tr')
+    if (!row || !tableBody.contains(row)) return
+
+    const button = event.target.closest('.view-customer') || row.querySelector('.view-customer')
+    if (button) {
       openProfile(button)
     }
   })
@@ -2529,10 +2776,30 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function () {
   const ticketDrawer = document.getElementById('ticketDetailsDrawer')
   const ticketOverlay = document.getElementById('ticketDrawerOverlay')
+  const ticketTableBody = document.getElementById('ticketTableBody')
 
-  if (!ticketDrawer || !ticketOverlay) return
+  if (!ticketDrawer || !ticketOverlay || !ticketTableBody) return
 
-  function openTicketDrawer () {
+  function openTicketDrawer (row) {
+    const ticketId = row.querySelector('.ticket-id').textContent.trim()
+    const customerName = row.querySelector('.ticket-customer').textContent.trim()
+    const rowStatus = row.querySelector('.ticket-status')
+    const drawerAvatar = document.getElementById('drawerAvatar')
+    const drawerBusiness = document.getElementById('drawerBusiness')
+    const drawerTicketId = document.getElementById('drawerTicketId')
+    const drawerStatus = document.getElementById('drawerStatus')
+
+    if (drawerAvatar) drawerAvatar.textContent = customerName.slice(0, 2).toUpperCase()
+    if (drawerBusiness) drawerBusiness.textContent = customerName
+    if (drawerTicketId) drawerTicketId.textContent = ticketId
+    if (drawerStatus && rowStatus) {
+      drawerStatus.className = rowStatus.className
+      drawerStatus.replaceChildren(
+        document.createElement('span'),
+        document.createTextNode(' ' + rowStatus.textContent.trim())
+      )
+    }
+
     document.querySelectorAll('.drawer-tab').forEach(tab => {
       tab.classList.toggle('active', tab.dataset.tab === 'conversation')
     })
@@ -2551,10 +2818,11 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.style.overflow = 'hidden'
   }
 
-  document.querySelectorAll('.view-customer.view-subscriber').forEach(button => {
-    button.addEventListener('click', function () {
-      openTicketDrawer()
-    })
+  ticketTableBody.addEventListener('click', function (event) {
+    const row = event.target.closest('tr')
+    if (row && ticketTableBody.contains(row)) {
+      openTicketDrawer(row)
+    }
   })
 
   function closeTicketDrawer () {
@@ -2608,11 +2876,12 @@ document.addEventListener('DOMContentLoaded', function () {
 // ===================== LEADS & ENQUIRIES PAGE =====================
 
 document.addEventListener('DOMContentLoaded', function () {
+  const leadsPage = document.querySelector('.leads-page')
   const leadsTableBody = document.getElementById('leadsTableBody')
   const profileDrawer = document.getElementById('profileDrawer')
   const profileOverlay = document.getElementById('profileOverlay')
 
-  if (!leadsTableBody || !profileDrawer || !profileOverlay) return
+  if (!leadsPage || !leadsTableBody || !profileDrawer || !profileOverlay) return
 
   function closeCustomerProfile () {
     profileDrawer.classList.remove('active')
@@ -2621,10 +2890,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   leadsTableBody.addEventListener('click', function (event) {
-    const viewButton = event.target.closest('.lead-more-btn')
-    if (!viewButton) return
+    const row = event.target.closest('tr')
+    if (
+      !row ||
+      !leadsTableBody.contains(row) ||
+      !row.querySelector('.lead-contact') ||
+      event.target.closest('select, button[type="submit"]')
+    ) return
 
-    const row = viewButton.closest('tr')
     const cells = row.querySelectorAll('td')
     const leadName = row.querySelector('.lead-contact strong').textContent.trim()
     const status = row.dataset.status
@@ -2656,6 +2929,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setText('fieldLeadExecutive', cells[5].textContent.trim())
     setText('fieldLeadFollowup', cells[6].textContent.trim())
     setText('fieldLeadStatus', status)
+    setText('fieldLeadMessage', row.dataset.message)
 
     profileDrawer.classList.add('active')
     profileOverlay.classList.add('active')
@@ -2735,10 +3009,9 @@ document.addEventListener('DOMContentLoaded', function () {
       return
     }
 
-    const viewButton = event.target.closest('.staff-view-button')
-    if (!viewButton) return
+    const row = event.target.closest('tr')
+    if (!row || !leadsTableBody.contains(row)) return
 
-    const row = viewButton.closest('tr')
     activeStaffRow = row
     const name = row.querySelector('.staff-contact strong').textContent.trim()
     const email = row.querySelector('.staff-contact small').textContent.trim()

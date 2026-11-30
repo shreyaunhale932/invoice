@@ -44,6 +44,9 @@
         color: #667791;
         font-size: 18px;
     }
+    .admin-team-page #leadsTableBody tr {
+        cursor: pointer;
+    }
 </style>
 @endpush
 

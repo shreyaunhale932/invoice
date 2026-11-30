@@ -215,8 +215,16 @@
                             <input name="phone" type="text" class="form-control ticket-form-control" placeholder="Enter phone number" required>
                         </div>
                         <div class="col-md-12">
-                            <label class="ticket-form-label">Message / Notes <span>*</span></label>
+                            <label class="ticket-form-label">Message <span>*</span></label>
                             <textarea name="message" class="form-control ticket-form-control" rows="3" placeholder="Requirement or notes" required></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="customerCity" class="ticket-form-label">City <span>*</span></label>
+                            <input id="customerCity" name="city" type="text" class="form-control ticket-form-control" placeholder="Enter city" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="customerState" class="ticket-form-label">State <span>*</span></label>
+                            <input id="customerState" name="state" type="text" class="form-control ticket-form-control" placeholder="Enter state" required>
                         </div>
                     </div>
                 </div>
@@ -310,17 +318,6 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const tbody = document.getElementById('leadsTableBody');
-    if (tbody) {
-        tbody.addEventListener('click', function (e) {
-            const btn = e.target.closest('.lead-more-btn');
-            if (!btn) return;
-            const row = btn.closest('tr');
-            const msg = document.getElementById('fieldLeadMessage');
-            if (msg) msg.textContent = row.dataset.message || '-';
-        });
-    }
-
     document.getElementById('leadExportBtn')?.addEventListener('click', function () {
         const table = document.getElementById('leadsTable');
         if (!table) return;

@@ -91,7 +91,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="customer-table">
+            <table class="customer-table orders-table">
                 <thead>
                     <tr>
                         <th>Order ID <i class="bi bi-arrow-up-short"></i></th>
@@ -274,46 +274,162 @@
 
     <div class="profile-tabs">
         <button class="profile-tab active" data-tab="overview" type="button">Overview</button>
+     <button class="profile-tab" data-tab="personal">Customer</button>
+        <button class="profile-tab" data-tab="payments">Payment</button>
+        <button class="profile-tab" data-tab="activity">Timeline</button>
     </div>
 
-    <div class="profile-body">
-        <div class="profile-content active" id="tab-overview">
-            <div class="profile-grid">
-                <div class="profile-field">
-                    <label>Order ID</label>
-                    <strong id="orderOverviewId">ORD-10478</strong>
+       <div class="profile-body">
+
+            <div class="profile-content active" id="tab-overview">
+
+                <div class="profile-grid">
+
+                    <div class="profile-field">
+                        <label>Order ID</label>
+                        <strong id="orderOverviewId">ORD-10478</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Product Name</label>
+                        <strong id="orderOverviewProduct">Basic ERP License</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Order Date</label>
+                        <strong id="orderOverviewDate">15 Jun 2025</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Quantity</label>
+                        <strong id="orderOverviewQuantity">1</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Total Amount</label>
+                        <strong id="orderOverviewAmount">₹2,950</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Payment Status</label>
+                        <strong id="orderOverviewPayment">Refunded</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Delivery Status</label>
+                        <strong id="orderOverviewDelivery">Cancelled</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Invoice</label>
+                        <strong id="orderOverviewInvoice">INV-2025-8891</strong>
+                    </div>
+
                 </div>
-                <div class="profile-field">
-                    <label>Product Name</label>
-                    <strong id="orderOverviewProduct">Basic ERP License</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Order Date</label>
-                    <strong id="orderOverviewDate">15 Jun 2025</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Quantity</label>
-                    <strong id="orderOverviewQuantity">1</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Total Amount</label>
-                    <strong id="orderOverviewAmount">₹2,950</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Payment Status</label>
-                    <strong id="orderOverviewPayment">Refunded</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Delivery Status</label>
-                    <strong id="orderOverviewDelivery">Cancelled</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Invoice</label>
-                    <strong id="orderOverviewInvoice">INV-2025-8891</strong>
+
+            </div>
+
+            <!-- PERSONAL -->
+
+            <div class="profile-content" id="tab-personal">
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <label>Owner Name</label>
+                        <strong id="fieldPersonalOwner">-</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Email</label>
+                        <strong id="fieldPersonalEmail">devendra@saijewellery.in</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Phone</label>
+                        <strong id="fieldPersonalPhone">+91 98201 44567</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Customer ID</label>
+                        <strong>JER-1048
+                        </strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Billing address</label>
+                        <strong id="fieldnill">24, Zaveri Bazaar, Mumbai 400002</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Shipping address
+                        </label>
+                        <strong>24, Zaveri Bazaar, Mumbai 400002
+
+                        </strong>
+                    </div>
                 </div>
             </div>
+
+
+            
+
+            <div class="profile-content" id="tab-payments">
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <label>Transaction ID</label>
+                        <strong>TXN-908821</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>LPayment method</label>
+                        <strong>UPI</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Payment gateway
+                        </label>
+                        <strong>Razorpay
+                        </strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Subtotal
+                        </label>
+                        <strong>₹8,850
+                        </strong>
+                    </div>
+
+
+
+                    <div class="profile-field">
+                        <label>GST
+                        </label>
+                        <strong>₹18,122
+                        </strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Payment status
+                        </label>
+                        <strong>
+
+                            Pending
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+            <div class="profile-content" id="tab-activity">
+                <ol class="order-timeline" id="orderTimeline" aria-label="Order activity timeline"></ol>
+            </div>
+
+
+
         </div>
-    </div>
+
+
 
     <div class="profile-footer">
         <button id="editProfileBtn" type="button">

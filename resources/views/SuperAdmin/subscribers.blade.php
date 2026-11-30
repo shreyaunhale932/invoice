@@ -288,47 +288,151 @@
 
     <div class="profile-tabs">
         <button class="profile-tab active" data-tab="overview" type="button">Overview</button>
+          <button class="profile-tab" data-tab="personal">Customer</button>
+        <button class="profile-tab" data-tab="orders">Payments</button>
     </div>
 
     <div class="profile-body">
-        <div class="profile-content active" id="tab-overview">
-            <div class="profile-grid">
-                <div class="profile-field">
-                    <label>Subscriber ID</label>
-                    <strong id="subscriberOverviewId">SUB-3244</strong>
+
+            <div class="profile-content active" id="tab-overview">
+
+                <div class="profile-grid">
+
+                    <div class="profile-field">
+                        <label>Subscriber ID</label>
+                        <strong>SUB-3244</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Plan Name</label>
+                        <strong>Basic</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Subscription Amount</label>
+                        <strong>₹2,500</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Start Date</label>
+                        <strong>12 Jun 2025</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Expiry Date</label>
+                        <strong data-subscriber-expiry>12 Jul 2025</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Renewal Date</label>
+                        <strong data-subscriber-renewal>12 Jul 2025</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Subscription Status</label>
+                        <strong>Expired</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Payment Status</label>
+                        <strong>Pending</strong>
+                    </div>
+
                 </div>
-                <div class="profile-field">
-                    <label>Plan Name</label>
-                    <strong id="subscriberOverviewPlan">Basic</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Subscription Amount</label>
-                    <strong id="subscriberOverviewAmount">₹2,500</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Start Date</label>
-                    <strong id="subscriberOverviewStartDate">12 Jun 2025</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Expiry Date</label>
-                    <strong id="subscriberOverviewExpiryDate">12 Jul 2025</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Renewal Date</label>
-                    <strong id="subscriberOverviewRenewalDate">12 Jul 2025</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Subscription Status</label>
-                    <strong id="subscriberOverviewSubscriptionStatus">Expired</strong>
-                </div>
-                <div class="profile-field">
-                    <label>Payment Status</label>
-                    <strong id="subscriberOverviewPaymentStatus">Pending</strong>
+
+            </div>
+
+            <!-- PERSONAL -->
+
+            <div class="profile-content" id="tab-personal">
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <label>Customer Name</label>
+                        <strong>Sai Jewellery</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Email</label>
+                        <strong>devendra@saijewellery.in</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Mobile Number</label>
+                        <strong>+91 98111 90273</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Customer ID</label>
+                        <strong>JER-3244</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Account Status</label>
+                        <strong>Expired</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Registration Date</label>
+                        <strong>12 Jun 2025</strong>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
 
+
+            <!-- ORDERS -->
+
+            <div class="profile-content" id="tab-orders">
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <label>Transaction ID</label>
+                        <strong>TXN-908821</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Payment Method</label>
+                        <strong>UPI</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Last Payment</label>
+                        <strong>12 Jun 2025</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Amount</label>
+                        <strong>₹2,500</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Invoice</label>
+                        <strong>INV-2025-8891</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Payment Status</label>
+                        <strong>Pending</strong>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+        </div>
+    <div class="subscriber-actions">
+        <button class="subscriber-action-button" id="extendSubscriptionBtn" type="button">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            Extend
+        </button>
+        <button class="subscriber-action-button subscriber-pause-button" id="pauseSubscriptionBtn" type="button">
+            <i class="bi bi-pause-circle" aria-hidden="true"></i>
+            <span>Pause Subscription</span>
+        </button>
+        <button class="subscriber-action-button subscriber-cancel-button" id="cancelSubscriptionBtn" type="button">
+            <i class="bi bi-slash-circle" aria-hidden="true"></i>
+            Cancel Subscription
+        </button>
+    </div>
     <div class="profile-footer">
         <button id="editSubscriberProfileBtn" type="button">
             <i class="bi bi-pencil me-2"></i> Edit
@@ -336,6 +440,69 @@
         <button id="saveProfileBtn" class="save-btn" type="button">
             <i class="bi bi-check2 me-2"></i> Save changes
         </button>
+    </div>
+</div>
+
+<div class="modal fade subscriber-action-modal" id="extendSubscriptionModal" tabindex="-1" aria-labelledby="extendSubscriptionTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content subscriber-action-modal-content">
+            <div class="subscriber-action-modal-header">
+                <h2 id="extendSubscriptionTitle">Extend Subscription</h2>
+                <button type="button" class="subscriber-modal-close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="subscriber-action-modal-body">
+                <p>Current expiry: <span id="subscriberCurrentExpiry">—</span>. Extension will be added on top.</p>
+                <div class="subscriber-extension-control">
+                    <label for="subscriberExtensionDays">Add</label>
+                    <input id="subscriberExtensionDays" type="number" min="1" step="1" value="7">
+                    <span>Months</span>
+                </div>
+                <p class="subscriber-new-expiry">New expiry: <strong id="subscriberNewExpiry">—</strong></p>
+                <p class="subscriber-action-error" id="subscriberExtensionError" role="alert" hidden></p>
+            </div>
+            <div class="subscriber-action-modal-footer">
+                <button type="button" class="subscriber-modal-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="subscriber-modal-primary" id="confirmExtendSubscriptionBtn">Extend</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade subscriber-action-modal" id="cancelSubscriptionModal" tabindex="-1" aria-labelledby="cancelSubscriptionTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content subscriber-action-modal-content">
+            <div class="subscriber-cancel-confirmation">
+                <div class="subscriber-confirmation-title">
+                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                    <strong id="cancelSubscriptionTitle">Cancel this subscription?</strong>
+                </div>
+                <p>This will immediately cancel the subscription. The customer will lose their benefits.</p>
+            </div>
+            <div class="subscriber-action-modal-footer">
+                <button type="button" class="subscriber-modal-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="subscriber-modal-danger" id="confirmCancelSubscriptionBtn">Yes, cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade subscriber-action-modal" id="pauseSubscriptionModal" tabindex="-1" aria-labelledby="pauseSubscriptionTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content subscriber-action-modal-content">
+            <div class="subscriber-cancel-confirmation">
+                <div class="subscriber-confirmation-title">
+                    <i class="bi bi-pause-circle-fill" aria-hidden="true"></i>
+                    <strong id="pauseSubscriptionTitle">Pause this subscription?</strong>
+                </div>
+                <p>The subscription will remain paused until you resume it.</p>
+            </div>
+            <div class="subscriber-action-modal-footer">
+                <button type="button" class="subscriber-modal-secondary" data-bs-dismiss="modal">Keep active</button>
+                <button type="button" class="subscriber-modal-primary" id="confirmPauseSubscriptionBtn">Pause</button>
+            </div>
+        </div>
     </div>
 </div>
 @endpush

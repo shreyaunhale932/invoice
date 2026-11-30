@@ -2340,6 +2340,10 @@ body.sidebar-collapsed .admin-main {
     background: #fbfcfe;
 }
 
+.support-page .ticket-table tbody tr {
+    cursor: pointer;
+}
+
 .ticket-table tbody tr:last-child td {
     border-bottom: none;
 }
@@ -4547,6 +4551,10 @@ body.sidebar-collapsed .admin-main {
     background: #fafcff;
 }
 
+.leads-page #leadsTableBody tr {
+    cursor: pointer;
+}
+
 .leads-table tbody tr:last-child td {
     border-bottom: none;
 }
@@ -5255,6 +5263,186 @@ body.sidebar-collapsed .admin-main {
     background: #f8faff;
 }
 
+.admin-customer-table tbody tr[data-status] {
+    cursor: pointer;
+}
+
+.subscriber-table tbody tr {
+    cursor: pointer;
+}
+
+.subscriber-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    margin:auto;
+}
+
+.subscriber-action-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border: 1px solid #d6deeb;
+    border-radius: 6px;
+    background: #fff;
+    color: #34445d;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.subscriber-action-button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.subscriber-pause-button {
+    border-color: #e8ad45;
+    color: #946200;
+}
+
+.subscriber-cancel-button {
+    border-color: #ff4d4f;
+    color: #f04444;
+}
+
+.subscriber-action-modal .modal-dialog {
+    max-width: 640px;
+}
+
+.subscriber-action-modal-content {
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: 0 12px 40px rgba(20, 32, 50, .2);
+}
+
+.subscriber-action-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 28px 8px;
+}
+
+.subscriber-action-modal-header h2 {
+    margin: 0;
+    color: #252a32;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.subscriber-modal-close {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #8a9099;
+    font-size: 16px;
+}
+
+.subscriber-action-modal-body {
+    padding: 12px 28px 18px;
+    color: #929292;
+    font-size: 14px;
+}
+
+.subscriber-action-modal-body>p:first-child {
+    margin-bottom: 20px;
+}
+
+.subscriber-extension-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #252a32;
+    font-size: 16px;
+}
+
+.subscriber-extension-control input {
+    width: 112px;
+    padding: 7px 12px;
+    border: 1px solid #d5d9df;
+    border-radius: 7px;
+    color: #343a40;
+}
+
+.subscriber-new-expiry {
+    margin: 14px 0 0;
+    font-size: 13px;
+}
+
+.subscriber-new-expiry strong {
+    font-weight: 500;
+}
+
+.subscriber-action-error {
+    margin: 10px 0 0;
+    color: #c62828;
+}
+
+.subscriber-cancel-confirmation {
+    padding: 23px 28px 8px;
+}
+
+.subscriber-confirmation-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #252a32;
+    font-size: 16px;
+}
+
+.subscriber-confirmation-title .bi-exclamation-circle-fill {
+    color: #f3a712;
+}
+
+.subscriber-confirmation-title .bi-pause-circle-fill {
+    color: #d09318;
+}
+
+.subscriber-cancel-confirmation p {
+    margin: 10px 0 0 27px;
+    color: #444;
+    font-size: 14px;
+}
+
+.subscriber-action-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 24px 20px;
+}
+
+.subscriber-action-modal-footer button {
+    padding: 8px 15px;
+    border: 1px solid #d6d9de;
+    border-radius: 7px;
+    background: #fff;
+    color: #343a40;
+    font-size: 14px;
+}
+
+.subscriber-action-modal-footer .subscriber-modal-primary {
+    border-color: #1479b3;
+    background: #1479b3;
+    color: #fff;
+}
+
+.subscriber-action-modal-footer .subscriber-modal-danger {
+    border-color: #f04444;
+    background: #f04444;
+    color: #fff;
+}
+
+.coupon-offer-table tbody tr {
+    cursor: pointer;
+}
+
+.orders-table tbody tr {
+    cursor: pointer;
+}
+
 .customer-name-cell {
     display: flex;
     align-items: center;
@@ -5513,6 +5701,61 @@ body.sidebar-collapsed .admin-main {
 
 .profile-content.active {
     display: block;
+}
+
+.order-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 2px 0 2px 19px;
+}
+
+.order-timeline-item {
+    position: relative;
+    min-height: 59px;
+    padding: 0 0 17px 0;
+    border-left: 1px solid #d7e1f1;
+}
+
+.order-timeline-item:last-child {
+    min-height: 0;
+    padding-bottom: 0;
+    border-left-color: transparent;
+}
+
+.order-timeline-item::before {
+    position: absolute;
+    top: 2px;
+    left: -5px;
+    width: 9px;
+    height: 9px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    background: #cbd5e1;
+    box-shadow: 0 0 0 1px #cbd5e1;
+    content: "";
+}
+
+.order-timeline-item.is-complete::before,
+.order-timeline-item.is-current::before {
+    background: #07369d;
+    box-shadow: 0 0 0 1px #07369d;
+}
+
+.order-timeline-title {
+    display: block;
+    padding-left: 19px;
+    color: #172033;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.order-timeline-date {
+    display: block;
+    padding: 5px 0 0 19px;
+    color: #8996aa;
+    font-size: 11px;
+    line-height: 14px;
 }
 
 .profile-grid {
@@ -6010,6 +6253,10 @@ textarea.cms-control {
 /* ===================== NOTIFICATION PAGE ===================== */
 .notification-table {
     min-width: 1000px;
+}
+
+.notification-table tbody tr {
+    cursor: pointer;
 }
 
 .notification-table th span[aria-hidden="true"] {
@@ -6889,6 +7136,10 @@ textarea.cms-control {
 .staff-user-page .leads-table td {
     height: 138px;
     padding: 12px 8px;
+}
+
+.staff-user-page #leadsTableBody tr {
+    cursor: pointer;
 }
 
 @media (max-width: 992px) {
