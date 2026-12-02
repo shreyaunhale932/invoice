@@ -27,46 +27,57 @@ class CashfreeSubscriptionService
             ->timeout(30);
     }
 
-    
-        
-                 public function createSubscription(
-    $admin,
-    string $planId,
-    string $subscriptionId,
-    string $returnUrl
-) {
-    $firstChargeTime = now()->addMinutes(30)->toIso8601String();
 
-    $response = $this->request()->post('/subscriptions', [
-        'subscription_id' => $subscriptionId,
 
-        'customer_details' => [
-            'customer_name' => $admin->name,
-            'customer_email' => $admin->email,
-            'customer_phone' => $admin->phone,
-        ],
+    public function createSubscription(
+        $admin,
+        string $planId,
+        string $subscriptionId,
+        string $returnUrl
+    ) {
+        $firstChargeTime = now()->addMinutes(30)->toIso8601String();
 
-        'plan_details' => [
-            'plan_id' => $planId,
-        ],
+        $response = $this->request()->post('/subscriptions', [
+            'subscription_id' => $subscriptionId,
 
-        'subscription_meta' => [
-            'return_url' => $returnUrl,
-        ],
+            'customer_details' => [
+                'customer_name' => $admin->name,
+                'customer_email' => $admin->email,
+                'customer_phone' => $admin->phone,
+            ],
 
-       'subscription_first_charge_time' => now('Asia/Kolkata')
-    ->addDay()
-    ->setTime(10, 0)
-    ->toIso8601String(),
-    ]);
+            'plan_details' => [
+                'plan_id' => $planId,
+            ],
 
-    if ($response->failed()) {
-        throw new RuntimeException(
-            'Cashfree subscription creation failed: ' . $response->body()
-        );
+            'subscription_meta' => [
+                'return_url' => $returnUrl,
+            ],
+
+            'subscription_first_charge_time' => now('Asia/Kolkata')
+                ->addDay()
+                ->setTime(10, 0)
+                ->toIso8601String(),
+        ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException(
+                'Cashfree subscription creation failed: ' . $response->body()
+            );
+        }
+
+        return $response->json();
     }
+    public function getSubscription(string $subscriptionId)
+    {
+        $response = $this->request()->get('/subscriptions/' . $subscriptionId);
 
-    return $response->json();
-}
+        if ($response->failed()) {
+            throw new RuntimeException(
+                'Cashfree subscription verification failed: ' . $response->body()
+            );
+        }
 
+        return $response->json();
+    }
 }

@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'firm' => \App\Http\Middleware\FirmMiddleware::class, // ✅ Register Firm Middleware
             'profile.completed' => \App\Http\Middleware\EnsureAdminProfileCompleted::class,
         ]);
+         $middleware->validateCsrfTokens(except: [
+             'admin/subscription/return',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

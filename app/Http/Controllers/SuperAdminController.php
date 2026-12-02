@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Admin;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+
 
 class SuperAdminController extends Controller
 {
@@ -87,9 +89,58 @@ class SuperAdminController extends Controller
         return view('SuperAdmin.orders');
     }
 
+    // public function subscribers()
+    // {
+    //     return view('SuperAdmin.subscribers');
+    // }
     public function subscribers()
     {
-        return view('SuperAdmin.subscribers');
+        $subscriptions = DB::table('admin_subscriptions as s')
+            ->leftJoin('admins as a', 'a.id', '=', 's.admin_id')
+            ->select(
+                's.*',
+                'a.name as admin_name',
+                'a.email as admin_email'
+            )
+            ->orderByDesc('s.id')
+            ->get();
+
+        // Fetch latest successful payment for each subscription
+        $subscriptions->transform(function ($subscription) {
+            $subscription->latest_payment = DB::table('subscription_payments')
+                ->where('admin_subscription_id', $subscription->id)
+                ->where('status', 'success')
+                ->orderByDesc('id')
+                ->first();
+
+            return $subscription;
+        });
+
+        $totalSubscribers = DB::table('admin_subscriptions')
+            ->distinct()
+            ->count('admin_id');
+
+        $activeSubscribers = DB::table('admin_subscriptions')
+            ->where('status', 'active')
+            ->distinct()
+            ->count('admin_id');
+
+        $expiredSubscribers = DB::table('admin_subscriptions')
+            ->where('status', 'expired')
+            ->distinct()
+            ->count('admin_id');
+
+        $totalTransaction = DB::table('subscription_payments')
+            ->where('status', 'success')
+            ->sum('amount');
+
+        return view('SuperAdmin.subscribers', compact(
+            'subscriptions',
+            'totalSubscribers',
+            'activeSubscribers',
+            'expiredSubscribers',
+            'totalTransaction'
+        ));
     }
 
     public function plans()
@@ -316,13 +367,42 @@ class SuperAdminController extends Controller
     private function indianStates(): array
     {
         return [
-            'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
-            'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
-            'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
-            'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
-            'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
-            'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
-            'Ladakh', 'Lakshadweep', 'Puducherry',
+            'Andhra Pradesh',
+            'Arunachal Pradesh',
+            'Assam',
+            'Bihar',
+            'Chhattisgarh',
+            'Goa',
+            'Gujarat',
+            'Haryana',
+            'Himachal Pradesh',
+            'Jharkhand',
+            'Karnataka',
+            'Kerala',
+            'Madhya Pradesh',
+            'Maharashtra',
+            'Manipur',
+            'Meghalaya',
+            'Mizoram',
+            'Nagaland',
+            'Odisha',
+            'Punjab',
+            'Rajasthan',
+            'Sikkim',
+            'Tamil Nadu',
+            'Telangana',
+            'Tripura',
+            'Uttar Pradesh',
+            'Uttarakhand',
+            'West Bengal',
+            'Andaman and Nicobar Islands',
+            'Chandigarh',
+            'Dadra and Nagar Haveli and Daman and Diu',
+            'Delhi',
+            'Jammu and Kashmir',
+            'Ladakh',
+            'Lakshadweep',
+            'Puducherry',
         ];
     }
 }
