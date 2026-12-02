@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", function () {
     font-size: 10.5px !important;
     font-weight: 700 !important;
     white-space: nowrap !important;
-    display: inline-block !important;
+    display: inline-block;
     line-height: 1.2 !important;
 }
 
@@ -286,7 +286,7 @@ document.addEventListener("DOMContentLoaded", function () {
 }
 
 .jewel-pricing-savings {
-    display: inline-block !important;
+    display: inline-block;
     margin: 6px 0 2px !important;
     padding: 3px 8px !important;
     background: #e8f7ee !important;
