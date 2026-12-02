@@ -164,16 +164,17 @@ class CmsPricingController extends Controller
             'is_featured' => ['nullable', 'boolean'],
             'popular_badge_text' => ['nullable', 'string', 'max:80'],
             'description' => ['nullable', 'string'],
+            'price_label' => ['nullable', 'string', 'max:100'],
 
             // Monthly
-            'monthly_cut_price' => ['required', 'numeric', 'min:0'],
+            'monthly_cut_price' => ['nullable', 'numeric', 'min:0'],
             'monthly_discount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'monthly_price' => ['nullable', 'numeric', 'min:0'],
             'monthly_savings' => ['nullable', 'numeric', 'min:0'],
             'monthly_billing_text' => ['nullable', 'string', 'max:100'],
 
             // Yearly
-            'yearly_cut_price' => ['required', 'numeric', 'min:0'],
+            'yearly_cut_price' => ['nullable', 'numeric', 'min:0'],
             'yearly_discount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'yearly_price' => ['nullable', 'numeric', 'min:0'],
             'yearly_savings' => ['nullable', 'numeric', 'min:0'],
@@ -191,7 +192,8 @@ class CmsPricingController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        $monthlyCutPrice = (float) $validated['monthly_cut_price'];
+        $priceLabel = trim($validated['price_label'] ?? '');
+        $monthlyCutPrice = (float) ($validated['monthly_cut_price'] ?? 0);
         $monthlyDiscount = isset($validated['monthly_discount']) ? (float) $validated['monthly_discount'] : 0.0;
         $monthlySavings = round(($monthlyCutPrice * $monthlyDiscount) / 100);
         $monthlyPrice = isset($validated['monthly_price']) && (float) $validated['monthly_price'] > 0
@@ -201,7 +203,7 @@ class CmsPricingController extends Controller
             $monthlySavings = $monthlyCutPrice - $monthlyPrice;
         }
 
-        $yearlyCutPrice = (float) $validated['yearly_cut_price'];
+        $yearlyCutPrice = (float) ($validated['yearly_cut_price'] ?? 0);
         $yearlyDiscount = isset($validated['yearly_discount']) ? (float) $validated['yearly_discount'] : 0.0;
         $yearlySavings = round(($yearlyCutPrice * $yearlyDiscount) / 100);
         $yearlyPrice = isset($validated['yearly_price']) && (float) $validated['yearly_price'] > 0
@@ -220,6 +222,7 @@ class CmsPricingController extends Controller
             'is_featured' => $request->boolean('is_featured'),
             'popular_badge_text' => $validated['popular_badge_text'] ?? 'MOST POPULAR',
             'description' => $validated['description'] ?? '',
+            'price_label' => $priceLabel !== '' ? $priceLabel : null,
 
             'monthly_price' => $monthlyPrice,
             'monthly_discount' => $monthlyDiscount,

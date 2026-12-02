@@ -481,6 +481,7 @@ document.addEventListener("DOMContentLoaded", function () {
             'is_featured' => false,
             'popular_badge_text' => null,
             'description' => 'Complete enterprise ERP solution with unlimited branches, custom integrations & 24/7 SLA.',
+            'price_label' => 'Custom',
             'monthly_price' => 9999,
             'monthly_discount' => 17,
             'monthly_cut_price' => 12000,
@@ -572,8 +573,10 @@ document.addEventListener("DOMContentLoaded", function () {
                             @php
                                 $mDisc = (int) ($plan->monthly_discount ?? 0);
                                 $yDisc = (int) ($plan->yearly_discount ?? 0);
-                                $mDiscText = $mDisc > 0 ? "{$mDisc}% OFF" : '';
-                                $yDiscText = $yDisc > 0 ? "{$yDisc}% OFF" : '';
+                                $priceLabel = trim((string) ($plan->price_label ?? ''));
+                                $hasCustomPrice = $priceLabel !== '';
+                                $mDiscText = !$hasCustomPrice && $mDisc > 0 ? "{$mDisc}% OFF" : '';
+                                $yDiscText = !$hasCustomPrice && $yDisc > 0 ? "{$yDisc}% OFF" : '';
                             @endphp
                             <span class="jewel-pricing-discount"
                                   data-monthly="{{ $mDiscText }}"
@@ -586,12 +589,12 @@ document.addEventListener("DOMContentLoaded", function () {
                         <div class="jewel-pricing-price-area">
                             @php
                                 $sym = $plan->currency_symbol ?: '₹';
-                                $mCutFormatted = ($plan->monthly_cut_price ?? 0) > ($plan->monthly_price ?? 0) ? $sym . number_format($plan->monthly_cut_price) : '';
-                                $yCutFormatted = ($plan->yearly_cut_price ?? 0) > ($plan->yearly_price ?? 0) ? $sym . number_format($plan->yearly_cut_price) : '';
-                                $mPriceFormatted = number_format($plan->monthly_price ?? 0);
-                                $yPriceFormatted = number_format($plan->yearly_price ?? 0);
-                                $mSaveFormatted = ($plan->monthly_savings ?? 0) > 0 ? 'You Save ' . $sym . number_format($plan->monthly_savings) : '';
-                                $ySaveFormatted = ($plan->yearly_savings ?? 0) > 0 ? 'You Save ' . $sym . number_format($plan->yearly_savings) . '/-' : '';
+                                $mCutFormatted = !$hasCustomPrice && ($plan->monthly_cut_price ?? 0) > ($plan->monthly_price ?? 0) ? $sym . number_format($plan->monthly_cut_price) : '';
+                                $yCutFormatted = !$hasCustomPrice && ($plan->yearly_cut_price ?? 0) > ($plan->yearly_price ?? 0) ? $sym . number_format($plan->yearly_cut_price) : '';
+                                $mPriceFormatted = $hasCustomPrice ? $priceLabel : number_format($plan->monthly_price ?? 0);
+                                $yPriceFormatted = $hasCustomPrice ? $priceLabel : number_format($plan->yearly_price ?? 0);
+                                $mSaveFormatted = !$hasCustomPrice && ($plan->monthly_savings ?? 0) > 0 ? 'You Save ' . $sym . number_format($plan->monthly_savings) : '';
+                                $ySaveFormatted = !$hasCustomPrice && ($plan->yearly_savings ?? 0) > 0 ? 'You Save ' . $sym . number_format($plan->yearly_savings) . '/-' : '';
                             @endphp
 
                             <div class="jewel-pricing-old-price" style="{{ empty($mCutFormatted) ? 'visibility:hidden;' : '' }}">
@@ -599,12 +602,13 @@ document.addEventListener("DOMContentLoaded", function () {
                             </div>
 
                             <div class="jewel-pricing-price">
-                                <span class="jewel-pricing-currency">{{ $sym }}</span><span
+                                <span class="jewel-pricing-currency" style="{{ $hasCustomPrice ? 'display:none;' : '' }}">{{ $sym }}</span><span
                                     data-monthly="{{ $mPriceFormatted }}"
                                     data-yearly="{{ $yPriceFormatted }}"
                                     class="jewel-pricing-price-value">{{ $mPriceFormatted }}</span>
 
-                                <span class="jewel-pricing-period" data-monthly="/ month" data-yearly="/ year">/ month</span>
+                                <span class="jewel-pricing-period" data-monthly="/ month" data-yearly="/ year"
+                                    style="{{ $hasCustomPrice ? 'display:none;' : '' }}">/ month</span>
                             </div>
 
                             <p class="jewel-pricing-savings"

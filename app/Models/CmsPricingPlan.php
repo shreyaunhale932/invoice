@@ -17,6 +17,7 @@ class CmsPricingPlan extends Model
         'is_featured',
         'popular_badge_text',
         'description',
+        'price_label',
         'monthly_price',
         'monthly_discount',
         'monthly_cut_price',

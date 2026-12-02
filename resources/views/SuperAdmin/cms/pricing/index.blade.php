@@ -254,29 +254,41 @@
                                         </td>
                                         <td>
                                             <div>
-                                                <strong class="text-dark">{{ $plan->currency_symbol }}{{ number_format($plan->monthly_price) }}</strong>
-                                                <small class="text-muted">/ mo</small>
-                                                @if($plan->monthly_cut_price > $plan->monthly_price)
+                                                @if($plan->price_label)
+                                                    <strong class="text-dark">{{ $plan->price_label }}</strong>
+                                                @else
+                                                    <strong class="text-dark">{{ $plan->currency_symbol }}{{ number_format($plan->monthly_price) }}</strong>
+                                                    <small class="text-muted">/ mo</small>
+                                                @endif
+                                                @if(!$plan->price_label && $plan->monthly_cut_price > $plan->monthly_price)
                                                     <del class="fw-bold ms-1" style="color: #dc3545 !important; font-size: 0.85rem;">{{ $plan->currency_symbol }}{{ number_format($plan->monthly_cut_price) }}</del>
                                                 @endif
                                             </div>
+                                            @if(!$plan->price_label)
                                             <div class="small mt-1">
                                                 <span class="badge bg-info-light text-info">{{ (int)$plan->monthly_discount }}% OFF</span>
                                                 <span class="text-success ms-1 fw-semibold">Save {{ $plan->currency_symbol }}{{ number_format($plan->monthly_savings) }}</span>
                                             </div>
+                                            @endif
                                         </td>
                                         <td>
                                             <div>
-                                                <strong class="text-dark">{{ $plan->currency_symbol }}{{ number_format($plan->yearly_price) }}</strong>
-                                                <small class="text-muted">/ yr</small>
-                                                @if($plan->yearly_cut_price > $plan->yearly_price)
+                                                @if($plan->price_label)
+                                                    <strong class="text-dark">{{ $plan->price_label }}</strong>
+                                                @else
+                                                    <strong class="text-dark">{{ $plan->currency_symbol }}{{ number_format($plan->yearly_price) }}</strong>
+                                                    <small class="text-muted">/ yr</small>
+                                                @endif
+                                                @if(!$plan->price_label && $plan->yearly_cut_price > $plan->yearly_price)
                                                     <del class="fw-bold ms-1" style="color: #dc3545 !important; font-size: 0.85rem;">{{ $plan->currency_symbol }}{{ number_format($plan->yearly_cut_price) }}</del>
                                                 @endif
                                             </div>
+                                            @if(!$plan->price_label)
                                             <div class="small mt-1">
                                                 <span class="badge bg-success-light text-success">{{ (int)$plan->yearly_discount }}% OFF</span>
                                                 <span class="text-success ms-1 fw-semibold">Save {{ $plan->currency_symbol }}{{ number_format($plan->yearly_savings) }}</span>
                                             </div>
+                                            @endif
                                         </td>
                                         <td>
                                             <span class="badge bg-light text-secondary border">
@@ -675,7 +687,15 @@
                             </span>
                         </div>
                         <div class="card-body">
-                            <div class="row g-4">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold" for="plan_price_label">Price Display Text (optional)</label>
+                                    <input type="text" name="price_label" id="plan_price_label" class="form-control"
+                                        maxlength="100" placeholder="e.g. Custom" oninput="toggleCustomPricing()">
+                                    <div class="form-text">Enter “Custom” to show text instead of monthly and yearly prices. Clear it to display the saved numeric pricing again.</div>
+                                </div>
+                            </div>
+                            <div class="row g-4" id="numericPricingFields">
                                 <!-- Monthly Billing Column -->
                                 <div class="col-lg-6 border-end-lg">
                                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
@@ -687,12 +707,12 @@
                                         <!-- 1. Cut Price (Original Price) - TOP LEFT -->
                                         <div class="col-6">
                                             <label class="form-label fw-bold small text-dark">
-                                                <i class="fe fe-tag me-1 text-danger"></i> Cut Price (Original) <span class="text-danger">*</span>
+                                                <i class="fe fe-tag me-1 text-danger"></i> Cut Price (Original)
                                             </label>
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text bg-white border-success text-dark fw-bold">₹</span>
                                                 <input type="number" step="any" name="monthly_cut_price" id="monthly_cut_price"
-                                                    class="form-control text-dark fw-bold border-success" required placeholder="e.g. 3000"
+                                                    class="form-control text-dark fw-bold border-success" placeholder="e.g. 3000"
                                                     oninput="calculatePricing('monthly')" style="color: #111827 !important; font-weight: 700; font-size: 0.95rem;">
                                             </div>
                                             <div class="form-text small text-dark fw-semibold">Base / MRP price before discount.</div>
@@ -720,7 +740,7 @@
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text bg-primary-light text-primary fw-bold">₹</span>
                                                 <input type="number" step="any" name="monthly_price" id="monthly_price"
-                                                    class="form-control fw-bold text-primary bg-light border-primary" required placeholder="Auto calculated"
+                                                    class="form-control fw-bold text-primary bg-light border-primary" placeholder="Auto calculated"
                                                     oninput="calcFromSelling('monthly')" style="color: #0d6efd !important; font-weight: 700; font-size: 0.95rem;">
                                             </div>
                                             <div class="form-text small text-primary fw-semibold">Selling price user pays.</div>
@@ -768,12 +788,12 @@
                                         <!-- 1. Cut Price (Original Price) - TOP LEFT -->
                                         <div class="col-6">
                                             <label class="form-label fw-bold small text-dark">
-                                                <i class="fe fe-tag me-1 text-danger"></i> Cut Price (Original) <span class="text-danger">*</span>
+                                                <i class="fe fe-tag me-1 text-danger"></i> Cut Price (Original)
                                             </label>
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text bg-white border-success text-dark fw-bold">₹</span>
                                                 <input type="number" step="any" name="yearly_cut_price" id="yearly_cut_price"
-                                                    class="form-control text-dark fw-bold border-success" required placeholder="e.g. 50000"
+                                                    class="form-control text-dark fw-bold border-success" placeholder="e.g. 50000"
                                                     oninput="calculatePricing('yearly')" style="color: #111827 !important; font-weight: 700; font-size: 0.95rem;">
                                             </div>
                                             <div class="form-text small text-dark fw-semibold">Base / MRP price before discount.</div>
@@ -801,7 +821,7 @@
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text bg-success-light text-success fw-bold">₹</span>
                                                 <input type="number" step="any" name="yearly_price" id="yearly_price"
-                                                    class="form-control fw-bold text-success bg-light border-success" required placeholder="Auto calculated"
+                                                    class="form-control fw-bold text-success bg-light border-success" placeholder="Auto calculated"
                                                     oninput="calcFromSelling('yearly')" style="color: #198754 !important; font-weight: 700; font-size: 0.95rem;">
                                             </div>
                                             <div class="form-text small text-success fw-semibold">Selling price user pays per year.</div>
@@ -1074,6 +1094,7 @@
     }
 
     function updatePreview(period) {
+        const priceLabel = document.getElementById('plan_price_label').value.trim();
         const price = parseFloat(document.getElementById(period + '_price').value) || 0;
         const discount = parseFloat(document.getElementById(period + '_discount').value) || 0;
         const cut = parseFloat(document.getElementById(period + '_cut_price').value) || 0;
@@ -1083,7 +1104,9 @@
         const previewEl = document.getElementById(period + 'PreviewBadge');
         if (!previewEl) return;
 
-        if (cut > 0 && discount > 0) {
+        if (priceLabel) {
+            previewEl.textContent = `Preview: ${priceLabel}`;
+        } else if (cut > 0 && discount > 0) {
             previewEl.innerHTML = `Preview: <del class="fw-bold" style="color: #dc3545 !important;">${sym}${cut.toLocaleString()}</del> → <strong class="text-dark fw-bold">${sym}${price.toLocaleString()}</strong> <span class="badge bg-success-light text-success ms-1">${discount}% OFF</span> <span class="text-success ms-1 fw-bold">You Save ${sym}${save.toLocaleString()}</span>`;
         } else if (price > 0) {
             previewEl.innerHTML = `Preview: <strong class="text-dark fw-bold">${sym}${price.toLocaleString()}</strong>`;
@@ -1092,6 +1115,16 @@
         } else {
             previewEl.innerHTML = `Preview: <span class="text-muted">Enter Cut Price & Discount</span>`;
         }
+    }
+
+    function toggleCustomPricing() {
+        const hasPriceLabel = document.getElementById('plan_price_label').value.trim() !== '';
+        const numericPricingFields = document.getElementById('numericPricingFields');
+        numericPricingFields.style.display = hasPriceLabel ? 'none' : '';
+
+        ['monthly', 'yearly'].forEach(period => {
+            updatePreview(period);
+        });
     }
 
     function toggleFeaturedBadgeInput() {
@@ -1125,6 +1158,8 @@
     function openCreatePlanModal() {
         const form = document.getElementById('planForm');
         form.reset();
+        document.getElementById('plan_price_label').value = '';
+        toggleCustomPricing();
         document.getElementById('planFormMethod').value = 'POST';
         form.action = "{{ route('superadmin.cms.pricing.plan.store') }}";
         document.getElementById('modalModeTitle').textContent = 'Add New Plan';
@@ -1195,6 +1230,7 @@
         toggleFeaturedBadgeInput();
         document.getElementById('plan_popular_badge_text').value = plan.popular_badge_text || 'MOST POPULAR';
         document.getElementById('plan_description').value = plan.description || '';
+        document.getElementById('plan_price_label').value = plan.price_label || '';
         document.getElementById('plan_currency_symbol').value = plan.currency_symbol || '₹';
 
         // Monthly (Cut Price & Discount on top, Main & Save Price auto)
@@ -1231,6 +1267,7 @@
             addFeatureRow('');
         }
 
+        toggleCustomPricing();
         updatePreview('monthly');
         updatePreview('yearly');
 
