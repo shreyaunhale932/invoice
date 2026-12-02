@@ -31,20 +31,20 @@ class SubscriptionController extends Controller
                 'trial_text' => '30 days free · Cancel anytime',
                 'monthly' => [
                     'name' => 'Basic Monthly',
-                    'amount' => 2950,
-                    'base_amount' => 2500,
+                  'amount' => 2973.60,
+                   'base_amount' => 2520,
                     'cut_price' => 3500,
                     'discount_badge' => 'SAVE 15%',
-                    'billing_note' => 'Billed monthly (incl. 18% GST)',
+                    'billing_note' => 'Billed monthly ',
                 ],
                 'yearly' => [
                     'name' => 'Basic Yearly',
-                    'amount' => 35400,
-                    'base_amount' => 30000,
-                    'monthly_equivalent' => 2500,
+                   'amount' => 34810,
+                     'base_amount' => 29500,
+                   'monthly_equivalent' => 2520,
                     'cut_price' => 3500,
                     'discount_badge' => 'SAVE 29%',
-                    'billing_note' => 'Billed annually · ₹35,400/yr incl. GST',
+                    'billing_note' => 'Billed annually ',
                 ],
                 'features' => [
                     'Create and manage invoices',
@@ -74,7 +74,7 @@ class SubscriptionController extends Controller
                     'base_amount' => 4200,
                     'cut_price' => 5999,
                     'discount_badge' => 'SAVE 30%',
-                    'billing_note' => 'Billed monthly (incl. 18% GST)',
+                    'billing_note' => 'Billed monthly ',
                 ],
                 'yearly' => [
                     'name' => 'Pro Yearly',
@@ -83,7 +83,7 @@ class SubscriptionController extends Controller
                     'monthly_equivalent' => 4142,
                     'cut_price' => 5999,
                     'discount_badge' => 'SAVE 31%',
-                    'billing_note' => 'Billed annually · ₹58,646/yr incl. GST',
+                    'billing_note' => 'Billed annually ',
                 ],
                 'features' => [
                     'Everything in Basic',
@@ -108,7 +108,7 @@ class SubscriptionController extends Controller
                     'base_amount' => 6230,
                     'cut_price' => 8999,
                     'discount_badge' => 'SAVE 31%',
-                    'billing_note' => 'Billed monthly (incl. 18% GST)',
+                    'billing_note' => 'Billed monthly ',
                 ],
                 'yearly' => [
                     'name' => 'Premium Yearly',
@@ -117,7 +117,7 @@ class SubscriptionController extends Controller
                     'monthly_equivalent' => 5775,
                     'cut_price' => 8999,
                     'discount_badge' => 'SAVE 36%',
-                    'billing_note' => 'Billed annually · ₹81,774/yr incl. GST',
+                    'billing_note' => 'Billed annually ',
                 ],
                 'features' => [
                     'Everything in Pro',
@@ -194,7 +194,7 @@ class SubscriptionController extends Controller
 
         try {
             $returnUrl = route('admin.subscription.return');
-
+            
             $response = $cashfree->createSubscription(
                 $admin,
                 $planId,

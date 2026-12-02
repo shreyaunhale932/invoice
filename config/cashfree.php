@@ -16,18 +16,16 @@ return [
 
     'plans' => [
         'basic' => [
-            'monthly' => 'plan_1795595225009_dviupt',
-            'yearly' => 'plan_1795595422026_hy5103',
+            'monthly' => 'plan_1796211728444_apvobt',
+            'yearly'  => 'plan_1796211824052_16tr83',
         ],
-
         'pro' => [
             'monthly' => 'plan_1795769901725_k08o19',
-            'yearly' => 'plan_1795770433869_abr7ht',
+            'yearly'  => 'plan_1795770433869_abr7ht',
         ],
-
         'premium' => [
             'monthly' => 'plan_1795770080214_56iffu',
-            'yearly' => 'plan_1795770179763_bdlyro',
+            'yearly'  => 'plan_1795770179763_bdlyro',
         ],
     ],
 ];
