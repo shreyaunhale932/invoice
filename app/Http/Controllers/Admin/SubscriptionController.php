@@ -211,6 +211,8 @@ class SubscriptionController extends Controller
                 'next_schedule_date' => $response['next_schedule_date'] ?? null,
             ]);
 
+            $request->session()->put('pending_subscription_id', $subscription->id);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Subscription created successfully.',
@@ -233,6 +235,97 @@ class SubscriptionController extends Controller
         }
     }
 
+    /**
+     * Fetch the latest subscription status from Cashfree and update the local record.
+     *
+     * @return array{cashfree_status: ?string, authorization_status: ?string, local_status: string}
+     */
+    private function syncSubscriptionWithCashfree(AdminSubscription $subscription, CashfreeSubscriptionService $cashfree): array
+    {
+        $response = $cashfree->getSubscription(
+            $subscription->cashfree_subscription_id
+        );
+
+        $cashfreeStatus = $response['subscription_status'] ?? null;
+        $authorizationStatus = $response['authorization_details']['authorization_status'] ?? null;
+
+        $subscription->update([
+            'cashfree_status' => $cashfreeStatus,
+            'authorization_status' => $authorizationStatus,
+            'next_schedule_date' => $response['next_schedule_date'] ?? null,
+        ]);
+
+        // Activate only after Cashfree confirms ACTIVE
+        if ($cashfreeStatus === 'ACTIVE') {
+            $startedAt = $subscription->started_at ?? now();
+            $subscription->update([
+                'status' => 'active',
+                'started_at' => $startedAt,
+                'ends_at' => $subscription->ends_at ?? $subscription->calculatePeriodEnd($startedAt),
+            ]);
+        }
+
+        return [
+            'cashfree_status' => $cashfreeStatus,
+            'authorization_status' => $authorizationStatus,
+            'local_status' => $subscription->fresh()->status,
+        ];
+    }
+
+    /**
+     * Stateless landing endpoint for Cashfree's return_url.
+     *
+     * Runs without session/cookie middleware so cross-site POST redirects from Cashfree
+     * (where SameSite=Lax cookies are omitted) do not overwrite the active login cookie.
+     */
+    public function handleReturn(Request $request)
+    {
+        $completePath = parse_url(route('admin.subscription.return.complete'), PHP_URL_PATH)
+            ?: '/plan-subscription/return-complete';
+
+        $query = $request->query();
+        if (!empty($query)) {
+            $completePath .= '?' . http_build_query($query);
+        }
+
+        return response()
+            ->view('subscription.return', ['redirectUrl' => $completePath])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    }
+
+    /**
+     * Authenticated return completion handler reached via same-origin navigation.
+     */
+    public function returnComplete(Request $request, CashfreeSubscriptionService $cashfree)
+    {
+        $admin = Auth::guard('admin')->user();
+        $pendingId = $request->session()->pull('pending_subscription_id');
+
+        $subscription = AdminSubscription::where('admin_id', $admin->id)
+            ->when($pendingId, fn ($query) => $query->where('id', $pendingId))
+            ->where('status', 'pending')
+            ->latest('id')
+            ->first();
+
+        if (!$subscription && $pendingId) {
+            $subscription = AdminSubscription::where('admin_id', $admin->id)
+                ->where('status', 'pending')
+                ->latest('id')
+                ->first();
+        }
+
+        if ($subscription) {
+            try {
+                $this->syncSubscriptionWithCashfree($subscription, $cashfree);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+
+        return redirect()->route('admin.subscription.index')
+            ->with('success', 'Cashfree subscription authorization completed. Your subscription status will be updated shortly.');
+    }
+
     public function verify($id, CashfreeSubscriptionService $cashfree)
     {
         $admin = Auth::guard('admin')->user();
@@ -243,37 +336,13 @@ class SubscriptionController extends Controller
             ->firstOrFail();
 
         try {
-            // Use our merchant-generated subscription reference
-            $response = $cashfree->getSubscription(
-                $subscription->cashfree_subscription_id
-            );
-
-            $cashfreeStatus = $response['subscription_status'] ?? null;
-
-            $authorizationStatus =
-                $response['authorization_details']['authorization_status'] ?? null;
-
-            $subscription->update([
-                'cashfree_status' => $cashfreeStatus,
-                'authorization_status' => $authorizationStatus,
-                'next_schedule_date' => $response['next_schedule_date'] ?? null,
-            ]);
-
-            // Activate only after Cashfree confirms ACTIVE
-            if ($cashfreeStatus === 'ACTIVE') {
-                $startedAt = $subscription->started_at ?? now();
-                $subscription->update([
-                    'status' => 'active',
-                    'started_at' => $startedAt,
-                    'ends_at' => $subscription->ends_at ?? $subscription->calculatePeriodEnd($startedAt),
-                ]);
-            }
+            $syncResult = $this->syncSubscriptionWithCashfree($subscription, $cashfree);
 
             return response()->json([
                 'success' => true,
-                'cashfree_status' => $cashfreeStatus,
-                'authorization_status' => $authorizationStatus,
-                'local_status' => $subscription->fresh()->status,
+                'cashfree_status' => $syncResult['cashfree_status'],
+                'authorization_status' => $syncResult['authorization_status'],
+                'local_status' => $syncResult['local_status'],
                 'message' => 'Subscription status verified.',
             ]);
         } catch (Throwable $e) {

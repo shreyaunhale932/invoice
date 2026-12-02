@@ -29,9 +29,10 @@ class AdminController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        $states = array_keys(Admin::indianStateCodes());
+        $stateCodes = Admin::indianStateCodes();
+        $states = array_keys($stateCodes);
 
-        return view('Pages.Authentication.complete-profile', compact('admin', 'states'));
+        return view('Pages.Authentication.complete-profile', compact('admin', 'states', 'stateCodes'));
     }
 
     public function storeCompleteProfile(Request $request)
@@ -56,7 +57,7 @@ class AdminController extends Controller
         ]);
 
         $gstin = !empty($validated['gstin']) ? strtoupper(trim($validated['gstin'])) : null;
-        $stateCode = $stateCodes[$validated['state']] ?? null;
+        $stateCode = Admin::resolveStateCode($validated['state']);
 
         $admin->update([
             'name' => trim($validated['name']),
@@ -358,6 +359,16 @@ public function storeSetting(Request $request)
             'email' => $request->email,
         ]
     );
+
+    if ($request->filled('state')) {
+        $resolvedStateCode = Admin::resolveStateCode($request->state);
+        if ($resolvedStateCode !== null) {
+            $user->update([
+                'state' => trim((string) $request->state),
+                'state_code' => $resolvedStateCode,
+            ]);
+        }
+    }
 
     return redirect()->back()->with('success', 'Business details updated successfully!');
 }

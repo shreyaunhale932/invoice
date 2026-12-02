@@ -118,6 +118,25 @@ class Admin extends Authenticatable
         ];
     }
 
+    /**
+     * Resolve the 2-digit GST state code for an Indian state/UT name.
+     */
+    public static function resolveStateCode(?string $state): ?string
+    {
+        $normalized = strtolower(trim((string) $state));
+        if ($normalized === '') {
+            return null;
+        }
+
+        foreach (self::indianStateCodes() as $name => $code) {
+            if (strtolower($name) === $normalized) {
+                return $code;
+            }
+        }
+
+        return null;
+    }
+
 
     public function subscriptions()
     {

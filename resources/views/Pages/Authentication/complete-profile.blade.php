@@ -99,11 +99,16 @@
 
                                     <div class="col-md-4">
                                         <label class="form-label fw-semibold">State <span class="text-danger">*</span></label>
+                                        @php
+                                            $selectedState = old('state', $admin->state);
+                                            $resolvedStateCode = old('state_code', ($stateCodes[$selectedState] ?? $admin->state_code));
+                                        @endphp
                                         <select name="state" id="complete_profile_state" class="form-control searchable-select rounded-3" required>
-                                            <option value="">Select State</option>
-                                            @foreach ($states as $stateName)
+                                            <option value="" data-state-code="">Select State</option>
+                                            @foreach ($stateCodes as $stateName => $stateCode)
                                                 <option value="{{ $stateName }}"
-                                                    {{ old('state', $admin->state) === $stateName ? 'selected' : '' }}>
+                                                    data-state-code="{{ $stateCode }}"
+                                                    {{ $selectedState === $stateName ? 'selected' : '' }}>
                                                     {{ $stateName }}
                                                 </option>
                                             @endforeach
@@ -120,6 +125,14 @@
                                         <label class="form-label fw-semibold">GSTIN <span class="text-muted fw-normal small">(Optional)</span></label>
                                         <input type="text" name="gstin" class="form-control rounded-3 text-uppercase"
                                             value="{{ old('gstin', $admin->gstin) }}" placeholder="e.g. 27ABCDE1234F1Z5" maxlength="15">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">State Code</label>
+                                        <input type="text" name="state_code" id="complete_profile_state_code"
+                                            class="form-control rounded-3 bg-light"
+                                            value="{{ $resolvedStateCode }}"
+                                            placeholder="Auto-filled from state" readonly>
                                     </div>
                                 </div>
                             </div>
@@ -141,12 +154,23 @@
 @section('scripts')
 <script>
     $(document).ready(function() {
+        var $stateSelect = $('#complete_profile_state');
+        var $stateCodeInput = $('#complete_profile_state_code');
+
+        function syncStateCode() {
+            var code = $stateSelect.find('option:selected').attr('data-state-code') || '';
+            $stateCodeInput.val(code);
+        }
+
         if ($.fn.select2) {
-            $('#complete_profile_state').select2({
+            $stateSelect.select2({
                 placeholder: 'Select State',
                 width: '100%'
             });
         }
+
+        $stateSelect.on('change', syncStateCode);
+        syncStateCode();
     });
 </script>
 @endsection

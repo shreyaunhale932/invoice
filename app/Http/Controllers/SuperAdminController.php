@@ -11,6 +11,7 @@ use App\Models\Testimonial;
 use App\Models\TutorialVideo;
 use App\Models\User;
 use App\Models\Visitor;
+use App\Services\TenantService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -329,26 +330,15 @@ class SuperAdminController extends Controller
         return redirect()->back()->with('success', 'Admin updated successfully.');
     }
 
-    public function destroyAdmin($id)
+    public function destroyAdmin($id, TenantService $tenantService)
     {
         $admin = Admin::findOrFail($id);
 
         try {
-            DB::beginTransaction();
-
-            $dbName = $admin->db_name;
-            $admin->delete();
-
-            if (!empty($dbName)) {
-                DB::statement("DROP DATABASE IF EXISTS `{$dbName}`");
-            }
-
-            DB::commit();
+            $tenantService->deleteTenantAdmin($admin);
 
             return redirect()->back()->with('success', 'Admin and tenant database deleted successfully.');
         } catch (\Exception $e) {
-            DB::rollBack();
-
             Log::error('Failed to delete admin', [
                 'admin_id' => $id,
                 'database' => $admin->db_name,

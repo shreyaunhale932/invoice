@@ -178,10 +178,15 @@ Route::middleware(['auth:admin', 'tenant', 'profile.completed'])->group(function
     Route::post('/firms/switch', [\App\Http\Controllers\FirmController::class, 'switch'])->name('firms.switch');
     Route::resource('firms', \App\Http\Controllers\FirmController::class);
 });
-Route::match(['GET', 'POST'], '/admin/subscription/return', function () {
-    return redirect()->route('admin.subscription.index')
-        ->with('success', 'Cashfree subscription authorization completed. Your subscription status will be updated shortly.');
-})->name('admin.subscription.return');
+Route::match(['GET', 'POST'], '/admin/subscription/return', [\App\Http\Controllers\Admin\SubscriptionController::class, 'handleReturn'])
+    ->withoutMiddleware([
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])
+    ->name('admin.subscription.return');
 // Admin can add Clients (Now with Firm Isolation)
 Route::middleware(['auth:admin', 'tenant', 'profile.completed', 'firm'])->group(function () {
     // Expense Routes
@@ -415,6 +420,7 @@ Route::post('/sell-invoice/send-whatsapp/{id}', [SellInvoiceController::class, '
   Route::post('/subscription/create', [\App\Http\Controllers\Admin\SubscriptionController::class,'create'])->name('admin.subscription.create'); 
 Route::get('/subscription/verify/{id}',[\App\Http\Controllers\Admin\SubscriptionController::class, 'verify'])->name('admin.subscription.verify');
 Route::get('/plan-subscription', [\App\Http\Controllers\Admin\SubscriptionController::class,'index'])->name('admin.subscription.index');
+Route::get('/plan-subscription/return-complete', [\App\Http\Controllers\Admin\SubscriptionController::class, 'returnComplete'])->name('admin.subscription.return.complete');
 Route::get('/plan-subscription/plans', [\App\Http\Controllers\Admin\SubscriptionController::class, 'plans'])->name('admin.subscription.plans');
 Route::get('/plan-subscription/invoices/{invoice}/download', [\App\Http\Controllers\Admin\SubscriptionController::class, 'downloadInvoice'])->name('admin.subscription.invoice.download');
 

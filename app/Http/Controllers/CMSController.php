@@ -285,32 +285,16 @@ class CMSController extends Controller
     }
 
 
-public function destroyAdmin($id)
+public function destroyAdmin($id, \App\Services\TenantService $tenantService)
 {
     $admin = \App\Models\Admin::findOrFail($id);
 
     try {
-        DB::beginTransaction();
-
-        // Store database name before deleting admin
-        $dbName = $admin->db_name;
-
-        // Delete admin record
-        $admin->delete();
-
-        // Drop tenant database
-        if (!empty($dbName)) {
-            DB::statement("DROP DATABASE IF EXISTS `{$dbName}`");
-        }
-
-        DB::commit();
+        $tenantService->deleteTenantAdmin($admin);
 
         return redirect()->back()->with('success', 'Admin and tenant database deleted successfully.');
 
     } catch (\Exception $e) {
-
-        DB::rollBack();
-
         Log::error('Failed to delete admin', [
             'admin_id' => $id,
             'database' => $admin->db_name,

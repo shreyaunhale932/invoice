@@ -3,10 +3,14 @@
 namespace App\Services;
 
 use App\Models\Admin;
+use App\Models\AdminSubscription;
+use App\Models\SubscriptionInvoice;
+use App\Models\SubscriptionPayment;
 use Exception;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class TenantService
 {
@@ -70,6 +74,53 @@ class TenantService
             ]);
             DatabaseSwitcher::reset();
             throw $e;
+        }
+    }
+
+    /**
+     * Delete an admin along with its landlord subscription records, invoice PDFs, and tenant database.
+     */
+    public function deleteTenantAdmin(Admin $admin): void
+    {
+        $dbName = $admin->db_name;
+        $invoicePdfPaths = [];
+
+        DB::connection('landlord')->transaction(function () use ($admin, &$invoicePdfPaths) {
+            $subscriptionIds = AdminSubscription::where('admin_id', $admin->id)->pluck('id');
+
+            if ($subscriptionIds->isNotEmpty()) {
+                $paymentIds = SubscriptionPayment::whereIn('admin_subscription_id', $subscriptionIds)->pluck('id');
+
+                $invoiceQuery = SubscriptionInvoice::where(function ($query) use ($subscriptionIds, $paymentIds) {
+                    $query->whereIn('admin_subscription_id', $subscriptionIds);
+
+                    if ($paymentIds->isNotEmpty()) {
+                        $query->orWhereIn('subscription_payment_id', $paymentIds);
+                    }
+                });
+
+                $invoicePdfPaths = (clone $invoiceQuery)
+                    ->whereNotNull('pdf_path')
+                    ->pluck('pdf_path')
+                    ->all();
+
+                $invoiceQuery->delete();
+                SubscriptionPayment::whereIn('admin_subscription_id', $subscriptionIds)->delete();
+                AdminSubscription::whereIn('id', $subscriptionIds)->delete();
+            }
+
+            $admin->delete();
+        });
+
+        foreach ($invoicePdfPaths as $pdfPath) {
+            if (Storage::disk('local')->exists($pdfPath)) {
+                Storage::disk('local')->delete($pdfPath);
+            }
+        }
+
+        if (!empty($dbName) && in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $safeDbName = str_replace('`', '``', $dbName);
+            DB::statement("DROP DATABASE IF EXISTS `{$safeDbName}`");
         }
     }
 }
