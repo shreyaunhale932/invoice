@@ -138,6 +138,20 @@ Route::middleware(['auth.check', 'checkUserRole:superadmin'])->group(function ()
     Route::put('/cms/invoice-solution', [\App\Http\Controllers\CmsInvoiceSolutionPageController::class, 'update'])->name('superadmin.cms.invoice-solution.update');
     Route::get('/cms/purchase-management', [\App\Http\Controllers\CmsPurchaseManagementPageController::class, 'edit'])->name('superadmin.cms.purchase-management.edit');
     Route::put('/cms/purchase-management', [\App\Http\Controllers\CmsPurchaseManagementPageController::class, 'update'])->name('superadmin.cms.purchase-management.update');
+    Route::get('/cms/karigar-job-work', [\App\Http\Controllers\CmsKarigarJobWorkPageController::class, 'edit'])->name('superadmin.cms.karigar-job-work.edit');
+    Route::put('/cms/karigar-job-work', [\App\Http\Controllers\CmsKarigarJobWorkPageController::class, 'update'])->name('superadmin.cms.karigar-job-work.update');
+    Route::get('/cms/barcode-tagging', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'editBarcode'])->name('superadmin.cms.barcode-tagging.edit');
+    Route::put('/cms/barcode-tagging', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'updateBarcode'])->name('superadmin.cms.barcode-tagging.update');
+    Route::get('/cms/discount-scheme', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'editDiscount'])->name('superadmin.cms.discount-scheme.edit');
+    Route::put('/cms/discount-scheme', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'updateDiscount'])->name('superadmin.cms.discount-scheme.update');
+    Route::get('/cms/real-time-mis', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'editRealTimeMis'])->name('superadmin.cms.real-time-mis.edit');
+    Route::put('/cms/real-time-mis', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'updateRealTimeMis'])->name('superadmin.cms.real-time-mis.update');
+    Route::get('/cms/multi-branch', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'editMultiBranch'])->name('superadmin.cms.multi-branch.edit');
+    Route::put('/cms/multi-branch', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'updateMultiBranch'])->name('superadmin.cms.multi-branch.update');
+    Route::get('/cms/old-gold', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'editOldGold'])->name('superadmin.cms.old-gold.edit');
+    Route::put('/cms/old-gold', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'updateOldGold'])->name('superadmin.cms.old-gold.update');
+    Route::get('/cms/inventory-management', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'editInventory'])->name('superadmin.cms.inventory-management.edit');
+    Route::put('/cms/inventory-management', [\App\Http\Controllers\CmsSolutionDetailPageController::class, 'updateInventory'])->name('superadmin.cms.inventory-management.update');
     Route::resource('/cms/solutions', \App\Http\Controllers\CmsSolutionController::class)
         ->names('superadmin.cms.solutions')
         ->except(['show']);

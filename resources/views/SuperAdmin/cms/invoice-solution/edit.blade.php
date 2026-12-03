@@ -34,7 +34,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
+            <form id="solution-page-form" method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
@@ -54,8 +54,10 @@
                                         <input id="{{ $imageField }}" name="{{ $imageField }}" type="file"
                                             class="form-control @error($imageField) is-invalid @enderror"
                                             accept="image/jpeg,image/png,image/webp">
+                                        <div class="form-text">JPG, PNG, or WebP; exact dimensions 1320 × 626; maximum size 5 MB.</div>
+                                        <small id="{{ $imageField }}_error" class="text-danger d-block"></small>
                                         @error($imageField)
-                                            <div class="invalid-feedback">{{ $message }}</div>
+                                            <div class="text-danger">{{ $message }}</div>
                                         @enderror
                                         @if ($content[$imageSection]['image'])
                                             <div class="bg-light rounded mt-3 p-2 text-center">

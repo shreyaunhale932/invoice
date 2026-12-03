@@ -121,6 +121,48 @@
                             <span>Purchase Management Page</span>
                         </a>
                     </li>
+                    <li class="{{ Request::is('cms/karigar-job-work*') ? 'active' : '' }}">
+                        <a href="{{ route('superadmin.cms.karigar-job-work.edit') }}">
+                            <i class="fe fe-briefcase"></i>
+                            <span>Karigar &amp; Job Work Page</span>
+                        </a>
+                    </li>
+                    <li class="{{ Request::is('cms/barcode-tagging*') ? 'active' : '' }}">
+                        <a href="{{ route('superadmin.cms.barcode-tagging.edit') }}">
+                            <i class="fe fe-tag"></i>
+                            <span>Barcode &amp; RFID Tagging Page</span>
+                        </a>
+                    </li>
+                    <li class="{{ Request::is('cms/discount-scheme*') ? 'active' : '' }}">
+                        <a href="{{ route('superadmin.cms.discount-scheme.edit') }}">
+                            <i class="fe fe-percent"></i>
+                            <span>Discount &amp; Scheme Page</span>
+                        </a>
+                    </li>
+                    <li class="{{ Request::is('cms/real-time-mis*') ? 'active' : '' }}">
+                        <a href="{{ route('superadmin.cms.real-time-mis.edit') }}">
+                            <i class="fe fe-bar-chart-2"></i>
+                            <span>Real-Time MIS Reports Page</span>
+                        </a>
+                    </li>
+                    <li class="{{ Request::is('cms/multi-branch*') ? 'active' : '' }}">
+                        <a href="{{ route('superadmin.cms.multi-branch.edit') }}">
+                            <i class="fe fe-git-branch"></i>
+                            <span>Multi-Branch Management Page</span>
+                        </a>
+                    </li>
+                    <li class="{{ Request::is('cms/old-gold*') ? 'active' : '' }}">
+                        <a href="{{ route('superadmin.cms.old-gold.edit') }}">
+                            <i class="fe fe-repeat"></i>
+                            <span>Old Gold Exchange Page</span>
+                        </a>
+                    </li>
+                    <li class="{{ Request::is('cms/inventory-management*') ? 'active' : '' }}">
+                        <a href="{{ route('superadmin.cms.inventory-management.edit') }}">
+                            <i class="fe fe-box"></i>
+                            <span>Inventory Management Page</span>
+                        </a>
+                    </li>
                     <li class="{{ Request::is('cms/ai-tools*') ? 'active' : '' }}">
                         <a href="{{ route('superadmin.cms.ai-tools.edit') }}">
                             <i class="fe fe-zap"></i>

@@ -18,6 +18,8 @@ use App\Models\CmsPricingComparisonSetting;
 use App\Models\CmsPricingSetting;
 use App\Models\CmsInvoiceSolutionPage;
 use App\Models\CmsPurchaseManagementPage;
+use App\Models\CmsKarigarJobWorkPage;
+use App\Models\CmsSolutionDetailPage;
 use App\Models\CmsSolution;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CmsBanner;
@@ -676,31 +678,189 @@ class HomeController extends Controller
     }
            public function karigarandjobwork(Request $request)
     {
-        return view('invoice_front.karigar-and-job-work');
+        $page = CmsKarigarJobWorkPage::firstOrCreate(
+            [],
+            ['content' => CmsKarigarJobWorkPage::defaultContent()]
+        );
+        $pageContent = array_replace_recursive(
+            CmsKarigarJobWorkPage::defaultContent(),
+            $page->content ?? []
+        );
+        $faqs = Faq::orderBy('id')->limit(4)->get();
+        $relatedSolutionConfig = [
+            'Inventory Management' => [
+                'url' => '/inventory-management',
+                'icon' => 'bi bi-grid-3x3-gap',
+            ],
+            'Purchase Management' => [
+                'url' => '/purchase-management',
+                'icon' => 'bi bi-briefcase',
+            ],
+            'Real-Time MIS Reports' => [
+                'url' => '/real-time-mis-report',
+                'icon' => 'bi bi-bar-chart-line',
+            ],
+        ];
+        $solutionsByTitle = CmsSolution::whereIn('title', array_keys($relatedSolutionConfig))
+            ->where('is_active', true)
+            ->get()
+            ->keyBy('title');
+        $relatedSolutions = collect($relatedSolutionConfig)
+            ->map(function ($config, $title) use ($solutionsByTitle) {
+                $solution = $solutionsByTitle->get($title);
+
+                if ($solution) {
+                    $solution->setAttribute('page_url', $config['url']);
+                    $solution->setAttribute('page_icon', $config['icon']);
+                }
+
+                return $solution;
+            })
+            ->filter()
+            ->values();
+
+        return view('invoice_front.karigar-and-job-work', [
+            'pageContent' => $pageContent,
+            'faqs' => $faqs,
+            'relatedSolutions' => $relatedSolutions,
+        ]);
     }
       public function barcodeandrfidtagging(Request $request)
     {
-        return view('invoice_front.barcode-and-rfid-tagging');
+        return $this->solutionDetailPage('barcode-and-rfid-tagging', [
+            'Inventory Management' => [
+                'url' => '/inventory-management',
+                'icon' => 'bi bi-grid-3x3-gap',
+            ],
+            'Invoice & Sell Management' => [
+                'url' => '/invoice-and-solution',
+                'icon' => 'bi bi-receipt',
+            ],
+            'Multi-Branch Management' => [
+                'url' => '/multi-branch-management',
+                'icon' => 'bi bi-diagram-3',
+            ],
+        ]);
     }
   public function realtimemisreport(Request $request)
     {
-        return view('invoice_front.real-time-mis-report');
+        return $this->solutionDetailPage('real-time-mis-report', [
+            'Multi-Branch Management' => [
+                'url' => '/multi-branch-management',
+                'icon' => 'bi bi-diagram-3',
+            ],
+            'Inventory Management' => [
+                'url' => '/inventory-management',
+                'icon' => 'bi bi-grid-3x3-gap',
+            ],
+            'Invoice & Sell Management' => [
+                'url' => '/invoice-and-solution',
+                'icon' => 'bi bi-receipt',
+            ],
+        ]);
     }
    public function discountandschememanagement(Request $request)
     {
-        return view('invoice_front.discount-and-scheme-management');
+        return $this->solutionDetailPage('discount-and-scheme-management', [
+            'Invoice & Sell Management' => [
+                'url' => '/invoice-and-solution',
+                'icon' => 'bi bi-receipt',
+            ],
+            'Real-Time MIS Reports' => [
+                'url' => '/real-time-mis-report',
+                'icon' => 'bi bi-bar-chart-line',
+            ],
+            'Multi-Branch Management' => [
+                'url' => '/multi-branch-management',
+                'icon' => 'bi bi-diagram-3',
+            ],
+        ]);
+    }
+
+    private function solutionDetailPage(string $pageKey, array $relatedSolutionConfig)
+    {
+        $page = CmsSolutionDetailPage::firstOrCreate(
+            ['page_key' => $pageKey],
+            ['content' => CmsSolutionDetailPage::defaultContent($pageKey)]
+        );
+        $pageContent = array_replace_recursive(
+            CmsSolutionDetailPage::defaultContent($pageKey),
+            $page->content ?? []
+        );
+        $solutionsByTitle = CmsSolution::whereIn('title', array_keys($relatedSolutionConfig))
+            ->where('is_active', true)
+            ->get()
+            ->keyBy('title');
+        $relatedSolutions = collect($relatedSolutionConfig)
+            ->map(function ($config, $title) use ($solutionsByTitle) {
+                $solution = $solutionsByTitle->get($title);
+
+                if ($solution) {
+                    $solution->setAttribute('page_url', $config['url']);
+                    $solution->setAttribute('page_icon', $config['icon']);
+                }
+
+                return $solution;
+            })
+            ->filter()
+            ->values();
+
+        return view('invoice_front.' . $pageKey, [
+            'pageContent' => $pageContent,
+            'faqs' => Faq::orderBy('id')->limit(4)->get(),
+            'relatedSolutions' => $relatedSolutions,
+        ]);
     }
   public function multibranchmanagement(Request $request)
     {
-        return view('invoice_front.multi-branch-management');
+        return $this->solutionDetailPage('multi-branch-management', [
+            'Inventory Management' => [
+                'url' => '/inventory-management',
+                'icon' => 'bi bi-grid',
+            ],
+            'Real-Time MIS Reports' => [
+                'url' => '/real-time-mis-report',
+                'icon' => 'bi bi-bar-chart-line',
+            ],
+            'Barcode & RFID Tagging' => [
+                'url' => '/barcode-and-rfid-tagging',
+                'icon' => 'bi bi-upc-scan',
+            ],
+        ]);
     }
    
      public function oldgoldexchange(Request $request)
     {
-        return view('invoice_front.old-gold-exchange');
+        return $this->solutionDetailPage('old-gold-exchange', [
+            'Invoice & Sell Management' => [
+                'url' => '/invoice-and-solution',
+                'icon' => 'bi bi-receipt',
+            ],
+            'Inventory Management' => [
+                'url' => '/inventory-management',
+                'icon' => 'bi bi-grid',
+            ],
+            'Real-Time MIS Reports' => [
+                'url' => '/real-time-mis-report',
+                'icon' => 'bi bi-bar-chart-line',
+            ],
+        ]);
     }
         public function inventorymanagement(Request $request)
     {
-        return view('invoice_front.inventory-management');
+        return $this->solutionDetailPage('inventory-management', [
+            'Barcode & RFID Tagging' => [
+                'url' => '/barcode-and-rfid-tagging',
+                'icon' => 'bi bi-upc-scan',
+            ],
+            'Multi-Branch Management' => [
+                'url' => '/multi-branch-management',
+                'icon' => 'bi bi-diagram-3',
+            ],
+            'Real-Time MIS Reports' => [
+                'url' => '/real-time-mis-report',
+                'icon' => 'bi bi-bar-chart-line',
+            ],
+        ]);
     }
 }

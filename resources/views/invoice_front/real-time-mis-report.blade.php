@@ -16,22 +16,21 @@
                 </a>
 
                 <div class="jewel-billing-eyebrow">
-                   Decisions backed by live data
+                    {{ $pageContent['hero']['eyebrow'] }}
                 </div>
 
                 <h1 class="jewel-billing-title">
-See what is happening across your jewellery business right now.
+                    {{ $pageContent['hero']['title'] }}
                 </h1>
 
                 <p class="jewel-billing-description">
-Bring sales, stock, margin, purchases, branches and teams into clear operational dashboards built for faster decisions.
-
+                    {{ $pageContent['hero']['description'] }}
                 </p>
 
                 <!-- Buttons -->
                 <div class="jewel-billing-actions">
 
-                    <a href="contact" class="jewel-billing-primary-btn">
+                    <a href="{{ url('/contact') }}" class="jewel-billing-primary-btn">
                         Book a Demo
                         <i class="bi bi-arrow-right"></i>
                     </a>
@@ -48,12 +47,12 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
 
                     <span>
                         <i class="bi bi-check2"></i>
-                        Jewellery-specific workflows
+                        {{ $pageContent['hero']['benefits'][0] }}
                     </span>
 
                     <span>
                         <i class="bi bi-check2"></i>
-                        Live connected data
+                        {{ $pageContent['hero']['benefits'][1] }}
                     </span>
 
                 </div>
@@ -65,15 +64,15 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
 
                 <!-- Floating Label -->
                 <div class="jewel-billing-floating-label">
-                     <i class="bi bi-bar-chart-line"></i>
-    <span>Real-Time MIS Reports</span>
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>{{ $pageContent['hero']['floating_label'] }}</span>
                 </div>
 
                 <div class="jewel-billing-image-wrap">
 
                     <img
-                        src="{{ asset('front_assets/img/solutions/real-mis.jpg') }}"
-                        alt="Jewellery billing and invoice management dashboard"
+                        src="{{ asset($pageContent['hero']['image']) }}"
+                        alt="{{ $pageContent['hero']['image_alt'] }}"
                         class="jewel-billing-image"
                         loading="eager">
 
@@ -93,17 +92,15 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
         <div class="jc-challenges-heading reveal">
 
             <span class="jc-eyebrow">
-                BUSINESS CHALLENGES
+                {{ $pageContent['challenges']['eyebrow'] }}
             </span>
 
             <h1>
-                Replace uncertainty with control in
-            
-                real-time MIS reports.
+                {{ $pageContent['challenges']['title'] }}
             </h1>
 
             <p>
-                JewelERP brings the critical information and actions for this workflow into one connected system.
+                {{ $pageContent['challenges']['description'] }}
             </p>
 
         </div>
@@ -111,53 +108,15 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
         <!-- CHALLENGES -->
         <div class="jc-challenges-grid">
 
-            <!-- CARD 01 -->
-            <div class="jc-challenge-card reveal">
-
-                <span class="jc-number">01</span>
-
-                <div class="jc-card-content">
-                    <h4>Delayed reporting</h4>
-
-                    <p>
-                        By the time spreadsheets are consolidated,
-                        the opportunity has passed.
-                    </p>
+            @foreach ($pageContent['challenges']['items'] as $challenge)
+                <div class="jc-challenge-card reveal">
+                    <span class="jc-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                    <div class="jc-card-content">
+                        <h4>{{ $challenge['title'] }}</h4>
+                        <p>{{ $challenge['description'] }}</p>
+                    </div>
                 </div>
-
-            </div>
-
-            <!-- CARD 02 -->
-            <div class="jc-challenge-card reveal">
-
-                <span class="jc-number">02</span>
-
-                <div class="jc-card-content">
-                    <h4>Conflicting numbers</h4>
-
-                    <p>
-                        Different reports and manual formulas
-                        create debates instead of decisions.
-                    </p>
-                </div>
-
-            </div>
-
-            <!-- CARD 03 -->
-            <div class="jc-challenge-card reveal">
-
-                <span class="jc-number">03</span>
-
-                <div class="jc-card-content">
-                    <h4>Hidden exceptions</h4>
-
-                    <p>
-                        Slow stock, weak margins and unusual
-                        movements are easy to miss.
-                    </p>
-                </div>
-
-            </div>
+            @endforeach
 
         </div>
 
@@ -173,12 +132,11 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
         <div class="jn-key-features-heading jn-reveal">
 
             <span class="jn-key-features-eyebrow">
-                KEY FEATURES
+                {{ $pageContent['features']['eyebrow'] }}
             </span>
 
             <h1>
-                Everything your team needs for
-                real-time MIS reports.
+                {{ $pageContent['features']['title'] }}
             </h1>
 
         </div>
@@ -194,10 +152,9 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
                 </div>
 
                 <div class="jn-feature-content">
-                    <h4>Live dashboards</h4>
+                    <h4>{{ $pageContent['features']['items'][0]['title'] }}</h4>
                     <p>
-                        Monitor the business using current
-                        operational data.
+                        {{ $pageContent['features']['items'][0]['description'] }}
                     </p>
                 </div>
 
@@ -211,10 +168,9 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
                 </div>
 
                 <div class="jn-feature-content">
-                    <h4>Drill-down analysis</h4>
+                    <h4>{{ $pageContent['features']['items'][1]['title'] }}</h4>
                     <p>
-                        Move from KPI to branch, category
-                        and transaction detail.
+                        {{ $pageContent['features']['items'][1]['description'] }}
                     </p>
                 </div>
 
@@ -228,10 +184,9 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
                 </div>
 
                 <div class="jn-feature-content">
-                    <h4>Role-based views</h4>
+                    <h4>{{ $pageContent['features']['items'][2]['title'] }}</h4>
                     <p>
-                        Give each team the metrics relevant
-                        to its decisions.
+                        {{ $pageContent['features']['items'][2]['description'] }}
                     </p>
                 </div>
 
@@ -245,10 +200,9 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
                 </div>
 
                 <div class="jn-feature-content">
-                    <h4>Exportable reports</h4>
+                    <h4>{{ $pageContent['features']['items'][3]['title'] }}</h4>
                     <p>
-                        Share structured insights for review
-                        and follow-up.
+                        {{ $pageContent['features']['items'][3]['description'] }}
                     </p>
                 </div>
 
@@ -268,91 +222,30 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
         <div class="jn-how-left jn-reveal-up">
 
             <span class="jn-how-eyebrow">
-                HOW IT WORKS
+                {{ $pageContent['workflow']['eyebrow'] }}
             </span>
 
             <h1 class="jn-how-title">
-                A clear workflow from start to finish.
+                {{ $pageContent['workflow']['title'] }}
             </h1>
 
             <p class="jn-how-description">
-                Keep your team aligned with a structured process that
-                updates connected records along the way.
+                {{ $pageContent['workflow']['description'] }}
             </p>
 
         </div>
 
         <!-- RIGHT TIMELINE -->
-        <div class="jn-how-timeline" aria-label="MIS reporting workflow">
-
-            <!-- STEP 1 -->
-            <article class="jn-how-step jn-reveal-up">
-
-                <div class="jn-how-number">1</div>
-
-                <div>
-                    <h3 class="jn-how-step-title">
-                        Capture
-                    </h3>
-
-                    <p class="jn-how-step-description">
-                        Transactions update connected operational data.
-                    </p>
-                </div>
-
-            </article>
-
-            <!-- STEP 2 -->
-            <article class="jn-how-step jn-reveal-up">
-
-                <div class="jn-how-number">2</div>
-
-                <div>
-                    <h3 class="jn-how-step-title">
-                        Consolidate
-                    </h3>
-
-                    <p class="jn-how-step-description">
-                        JewelERP organizes results across modules.
-                    </p>
-                </div>
-
-            </article>
-
-            <!-- STEP 3 -->
-            <article class="jn-how-step jn-reveal-up">
-
-                <div class="jn-how-number">3</div>
-
-                <div>
-                    <h3 class="jn-how-step-title">
-                        Analyze
-                    </h3>
-
-                    <p class="jn-how-step-description">
-                        Filter and drill into the KPI that matters.
-                    </p>
-                </div>
-
-            </article>
-
-            <!-- STEP 4 -->
-            <article class="jn-how-step jn-reveal-up">
-
-                <div class="jn-how-number">4</div>
-
-                <div>
-                    <h3 class="jn-how-step-title">
-                        Act
-                    </h3>
-
-                    <p class="jn-how-step-description">
-                        Use a shared view to make the next decision.
-                    </p>
-                </div>
-
-            </article>
-
+        <div class="jn-how-timeline" aria-label="{{ $pageContent['workflow']['title'] }}">
+            @foreach ($pageContent['workflow']['items'] as $step)
+                <article class="jn-how-step jn-reveal-up">
+                    <div class="jn-how-number">{{ $loop->iteration }}</div>
+                    <div>
+                        <h3 class="jn-how-step-title">{{ $step['title'] }}</h3>
+                        <p class="jn-how-step-description">{{ $step['description'] }}</p>
+                    </div>
+                </article>
+            @endforeach
         </div>
 
     </div>
@@ -368,51 +261,30 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
             <div class="col-lg-7 col-12 business-benefits-content">
 
                 <span class="business-benefits-label">
-                    BUSINESS BENEFITS
+                    {{ $pageContent['benefits']['eyebrow'] }}
                 </span>
 
                 <h1 class="business-benefits-title">
-                    Less manual effort. More<br class="d-none d-xl-block">
-                    confident decisions.
+                    {{ $pageContent['benefits']['title'] }}
                 </h1>
 
                 <p class="business-benefits-description">
-                    Improve the accuracy and pace of everyday work while keeping
-                    management in control.
+                    {{ $pageContent['benefits']['description'] }}
                 </p>
 
                 <!-- BENEFITS LIST -->
                 <div class="row business-benefits-list">
 
-                    <!-- COLUMN 01 -->
-                    <div class="col-md-6 col-12">
-
-                        <div class="business-benefit-item">
-                            <i class="bi bi-check2"></i>
-                            <span>Faster management decisions</span>
+                    @foreach (array_chunk($pageContent['benefits']['items'], 2) as $benefitColumn)
+                        <div class="col-md-6 col-12">
+                            @foreach ($benefitColumn as $benefit)
+                                <div class="business-benefit-item">
+                                    <i class="bi bi-check2"></i>
+                                    <span>{{ $benefit }}</span>
+                                </div>
+                            @endforeach
                         </div>
-
-                        <div class="business-benefit-item">
-                            <i class="bi bi-check2"></i>
-                            <span>Early exception detection</span>
-                        </div>
-
-                    </div>
-
-                    <!-- COLUMN 02 -->
-                    <div class="col-md-6 col-12">
-
-                        <div class="business-benefit-item">
-                            <i class="bi bi-check2"></i>
-                            <span>One trusted view of performance</span>
-                        </div>
-
-                        <div class="business-benefit-item">
-                            <i class="bi bi-check2"></i>
-                            <span>Less spreadsheet work</span>
-                        </div>
-
-                    </div>
+                    @endforeach
 
                 </div>
 
@@ -425,14 +297,10 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
 
                     <i class="bi bi-exclamation-circle business-benefits-icon"></i>
 
-                    <h5>
-                        Built around jewellery operations
-                    </h5>
+                    <h5>{{ $pageContent['benefits']['card_title'] }}</h5>
 
                     <p>
-                        JewelERP connects transaction detail with the weight,
-                        purity, value, item and customer context your business
-                        depends on.
+                        {{ $pageContent['benefits']['card_description'] }}
                     </p>
 
                 </div>
@@ -449,22 +317,16 @@ Bring sales, stock, margin, purchases, branches and teams into clear operational
 
         <!-- Section Heading -->
         <div class="dashboard-heading text-center">
-            <h6 class="small-heading">Product interface
-</h6>
-            <h1>The right information, ready when your team needs it.
-</h1>
-            <p>
-A focused executive mis workspace keeps transactions, exceptions and results easy to understand.
-
-
-            </p>
+            <h6 class="small-heading">{{ $pageContent['dashboard']['eyebrow'] }}</h6>
+            <h1>{{ $pageContent['dashboard']['title'] }}</h1>
+            <p>{{ $pageContent['dashboard']['description'] }}</p>
         </div>
 
         <!-- Dashboard Image -->
         <div class="dashboard-image-wrapper">
             <img
-                src="{{ asset('front_assets/img/solutions/real-mis.jpg') }}"
-                alt="JewelERP business management dashboard"
+                src="{{ asset($pageContent['dashboard']['image']) }}"
+                alt="{{ $pageContent['dashboard']['image_alt'] }}"
                 class="dashboard-image">
         </div>
 
@@ -496,76 +358,20 @@ A focused executive mis workspace keeps transactions, exceptions and results eas
 
         <!-- RELATED SOLUTIONS -->
         <div class="jewel-related-list">
-
-            <!-- ITEM 1: MULTI-BRANCH MANAGEMENT -->
-            <a href="{{ url('/multi-branch-management') }}"
-               class="jewel-related-card">
-
-                <div class="jewel-related-icon">
-                    <i class="fa-solid fa-code-branch"></i>
-                </div>
-
-                <div class="jewel-related-content">
-                    <h3>Multi-Branch Management</h3>
-
-                    <p>
-                        Run multiple store locations from one dashboard with
-                        centralized inventory and reporting.
-                    </p>
-                </div>
-
-                <div class="jewel-related-arrow">
-                    <i class="bi bi-arrow-right"></i>
-                </div>
-
-            </a>
-
-            <!-- ITEM 2: INVENTORY MANAGEMENT -->
-            <a href="{{ url('/inventory-management') }}"
-               class="jewel-related-card">
-
-                <div class="jewel-related-icon">
-                    <i class="bi bi-grid"></i>
-                </div>
-
-                <div class="jewel-related-content">
-                    <h3>Inventory Management</h3>
-
-                    <p>
-                        Track jewellery stock by weight, purity, category and
-                        location across your entire business.
-                    </p>
-                </div>
-
-                <div class="jewel-related-arrow">
-                    <i class="bi bi-arrow-right"></i>
-                </div>
-
-            </a>
-
-            <!-- ITEM 3: INVOICE & SELL MANAGEMENT -->
-            <a href="{{ route('invoiceandsolution') }}"
-               class="jewel-related-card">
-
-                <div class="jewel-related-icon">
-                    <i class="bi bi-receipt"></i>
-                </div>
-
-                <div class="jewel-related-content">
-                    <h3>Invoice &amp; Sell Management</h3>
-
-                    <p>
-                        Create jewellery-specific invoices with making charges,
-                        stone values, GST and fast POS billing.
-                    </p>
-                </div>
-
-                <div class="jewel-related-arrow">
-                    <i class="bi bi-arrow-right"></i>
-                </div>
-
-            </a>
-
+            @foreach ($relatedSolutions as $relatedSolution)
+                <a href="{{ url($relatedSolution->page_url) }}" class="jewel-related-card">
+                    <div class="jewel-related-icon">
+                        <i class="{{ $relatedSolution->page_icon }}"></i>
+                    </div>
+                    <div class="jewel-related-content">
+                        <h3>{{ $relatedSolution->title }}</h3>
+                        <p>{{ $relatedSolution->description }}</p>
+                    </div>
+                    <div class="jewel-related-arrow">
+                        <i class="bi bi-arrow-right"></i>
+                    </div>
+                </a>
+            @endforeach
         </div>
 
     </div>
@@ -573,85 +379,35 @@ A focused executive mis workspace keeps transactions, exceptions and results eas
 </section>
 
 
+@if ($faqs->isNotEmpty())
 <section class="jewel-faq-section" data-reveal>
     <div class="container-fluid jewel-faq-container">
 
-        <!-- Heading -->
-        <h1 class="jewel-faq-title" data-reveal>
-            Frequently
-            asked questions (FAQ)
-        </h1>
+        <h1 class="jewel-faq-title" data-reveal>Frequently asked questions (FAQ)</h1>
 
         <div class="row g-4 align-items-start">
 
             <!-- FAQ Accordion -->
             <div class="col-12 col-lg-12">
-                <div class="accordion jewel-faq-accordion" id="jewelFaqAccordion">
-
-                    <div class="accordion-item jewel-faq-item">
-                        <h3 class="accordion-header">
-                            <button class="accordion-button" type="button"
-                                data-bs-toggle="collapse" data-bs-target="#faq1">
-
-                                What is JEWELERP?
-                            </button>
-                        </h3>
-                        <div id="faq1" class="accordion-collapse collapse show"
-                            data-bs-parent="#jewelFaqAccordion">
-                            <div class="accordion-body">
-                                JEWELERP is a specialised enterprise resource planning software designed specifically for the jewellery industry. It helps jewellers, wholesalers, manufacturers, multi-branch businesses, and money lenders streamline their operations, manage inventory, billing, customer relationships, and compliance efficiently.
+                <div class="accordion jewel-faq-accordion" id="misFaqAccordion">
+                    @foreach ($faqs as $faq)
+                        @php($faqCollapseId = 'misFaq' . $faq->id)
+                        <div class="accordion-item jewel-faq-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button {{ $loop->first ? '' : 'collapsed' }}" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#{{ $faqCollapseId }}"
+                                    aria-expanded="{{ $loop->first ? 'true' : 'false' }}"
+                                    aria-controls="{{ $faqCollapseId }}">
+                                    {{ $faq->question }}
+                                </button>
+                            </h3>
+                            <div id="{{ $faqCollapseId }}"
+                                class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}"
+                                data-bs-parent="#misFaqAccordion">
+                                <div class="accordion-body">{{ $faq->answer }}</div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="accordion-item jewel-faq-item">
-                        <h3 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button"
-                                data-bs-toggle="collapse" data-bs-target="#faq2">
-
-                                Who can use JEWELERP?
-
-                            </button>
-                        </h3>
-                        <div id="faq2" class="accordion-collapse collapse"
-                            data-bs-parent="#jewelFaqAccordion">
-                            <div class="accordion-body">
-                                JEWELERP offers different versions to serve a variety of jewellery businesses, including retail jewellers, wholesalers, manufacturers, multi-branch owners, and money lenders dealing with gold loans. Each version is tailored to meet the specific needs of that segment. </div>
-                        </div>
-                    </div>
-
-                    <div class="accordion-item jewel-faq-item">
-                        <h3 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button"
-                                data-bs-toggle="collapse" data-bs-target="#faq3">
-
-                                Is JEWELERP suitable for small businesses?
-                            </button>
-                        </h3>
-                        <div id="faq3" class="accordion-collapse collapse"
-                            data-bs-parent="#jewelFaqAccordion">
-                            <div class="accordion-body">
-                                Yes! JEWELERP is scalable and can be customised to fit the requirements of small, medium, and large jewellery businesses. Whether you operate a single showroom or multiple branches, we have a version that fits your needs.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="accordion-item jewel-faq-item">
-                        <h3 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button"
-                                data-bs-toggle="collapse" data-bs-target="#faq4">
-
-
-                                Does JEWELERP support GST compliance? </button>
-                        </h3>
-                        <div id="faq4" class="accordion-collapse collapse"
-                            data-bs-parent="#jewelFaqAccordion">
-                            <div class="accordion-body">
-                                Absolutely. Our software is designed to handle GST billing, filing, and reporting seamlessly, ensuring your business stays compliant with the latest tax regulations.
-                            </div>
-                        </div>
-                    </div>
-
+                    @endforeach
                 </div>
 
                 <!-- Read More Link -->
@@ -668,6 +424,7 @@ A focused executive mis workspace keeps transactions, exceptions and results eas
         </div>
     </div>
 </section>
+@endif
 
 <section class="jewel-cta-section">
     <div class="container">

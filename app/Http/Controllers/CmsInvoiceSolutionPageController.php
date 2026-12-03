@@ -31,8 +31,8 @@ class CmsInvoiceSolutionPageController extends Controller
     {
         $page = $this->page();
         $rules = [
-            'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'dashboard_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:width=1320,height=626'],
+            'dashboard_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:width=1320,height=626'],
         ];
 
         foreach (Arr::dot(CmsInvoiceSolutionPage::defaultContent()) as $field => $value) {
@@ -84,7 +84,7 @@ class CmsInvoiceSolutionPageController extends Controller
         $path = $directory . DIRECTORY_SEPARATOR . $filename;
         $manager = new ImageManager(new GdDriver());
         $manager->read($file->getPathname())
-            ->cover(1320, 626)
+            ->resize(1320, 626)
             ->toJpeg(90)
             ->save($path);
 

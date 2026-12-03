@@ -154,6 +154,76 @@
                     <div class="col-md-6">
                         <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
                             <div>
+                                <h6 class="fw-semibold mb-1">Karigar &amp; Job Work Page</h6>
+                                <p class="text-muted small mb-3">Edit the job work page text, features, workflow, and images.</p>
+                            </div>
+                            <a href="{{ route('superadmin.cms.karigar-job-work.edit') }}" class="outline-btn text-decoration-none text-center">Manage Karigar Page</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="fw-semibold mb-1">Barcode &amp; RFID Tagging Page</h6>
+                                <p class="text-muted small mb-3">Edit barcode tagging page text, features, workflow, and images.</p>
+                            </div>
+                            <a href="{{ route('superadmin.cms.barcode-tagging.edit') }}" class="outline-btn text-decoration-none text-center">Manage Barcode Page</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="fw-semibold mb-1">Discount &amp; Scheme Management Page</h6>
+                                <p class="text-muted small mb-3">Edit discount page text, features, workflow, and images.</p>
+                            </div>
+                            <a href="{{ route('superadmin.cms.discount-scheme.edit') }}" class="outline-btn text-decoration-none text-center">Manage Discount Page</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="fw-semibold mb-1">Real-Time MIS Reports Page</h6>
+                                <p class="text-muted small mb-3">Edit MIS page text, features, workflow, and images.</p>
+                            </div>
+                            <a href="{{ route('superadmin.cms.real-time-mis.edit') }}" class="outline-btn text-decoration-none text-center">Manage MIS Page</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="fw-semibold mb-1">Multi-Branch Management Page</h6>
+                                <p class="text-muted small mb-3">Edit multi-branch page text, features, workflow, and images.</p>
+                            </div>
+                            <a href="{{ route('superadmin.cms.multi-branch.edit') }}" class="outline-btn text-decoration-none text-center">Manage Multi-Branch Page</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="fw-semibold mb-1">Old Gold Exchange Page</h6>
+                                <p class="text-muted small mb-3">Edit old-gold exchange page text, features, workflow, and images.</p>
+                            </div>
+                            <a href="{{ route('superadmin.cms.old-gold.edit') }}" class="outline-btn text-decoration-none text-center">Manage Old Gold Page</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="fw-semibold mb-1">Inventory Management Page</h6>
+                                <p class="text-muted small mb-3">Edit inventory page text, features, workflow, and images.</p>
+                            </div>
+                            <a href="{{ route('superadmin.cms.inventory-management.edit') }}" class="outline-btn text-decoration-none text-center">Manage Inventory Page</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
                                 <h6 class="fw-semibold mb-1">FAQs, Testimonials &amp; Videos</h6>
                                 <p class="text-muted small mb-3">Keep customer stories, FAQs, and tutorial videos up to date.</p>
                             </div>
