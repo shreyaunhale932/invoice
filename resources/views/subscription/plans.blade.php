@@ -103,14 +103,13 @@
 
                             @if ($isCurrentPlan)
                                 <button type="button" class="plan-button current-button" disabled>
-                                    Current Plan
+                                    {{ $activeSubscription->status === 'paused' ? 'Current Plan (Paused)' : 'Current Plan' }}
                                     <i class="bi bi-check2"></i>
                                 </button>
-                            @elseif($activeSubscription)
-                                <button type="button" class="plan-button subscribe-plan-btn"
-                                    data-plan="{{ $key }}" data-cycle="{{ $initialCycle }}">
-                                    Upgrade
-                                    <i class="bi bi-arrow-right"></i>
+                            @elseif ($activeSubscription)
+                                <button type="button" class="plan-button" disabled
+                                    title="Cancel your current subscription before choosing another plan">
+                                    Cancel Current Plan First
                                 </button>
                             @else
                                 <button type="button" class="plan-button subscribe-plan-btn"
@@ -222,12 +221,14 @@
                         btn.setAttribute('aria-pressed', String(isActive));
                     });
 
-                    document.querySelectorAll('.plan-discount-badge, .plan-cut-price, .plan-amount, .plan-billing-note, .plan-price-period')
-                    .forEach(function(el) {
-                        if (el.dataset[selectedCycle]) {
-                            el.textContent = el.dataset[selectedCycle];
-                        }
-                    });
+                    document.querySelectorAll(
+                            '.plan-discount-badge, .plan-cut-price, .plan-amount, .plan-billing-note, .plan-price-period'
+                            )
+                        .forEach(function(el) {
+                            if (el.dataset[selectedCycle]) {
+                                el.textContent = el.dataset[selectedCycle];
+                            }
+                        });
 
                     document.querySelectorAll('.subscribe-plan-btn').forEach(function(btn) {
                         btn.dataset.cycle = selectedCycle;

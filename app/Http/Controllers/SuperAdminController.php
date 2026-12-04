@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use App\Models\AdminSubscription;
+use App\Services\CashfreeSubscriptionService;
+
 
 
 class SuperAdminController extends Controller
@@ -104,10 +107,10 @@ class SuperAdminController extends Controller
                 'a.email as admin_email'
             )
             ->orderByDesc('s.id')
-            ->get();
+            ->paginate(10);
 
         // Fetch latest successful payment for each subscription
-        $subscriptions->transform(function ($subscription) {
+        $subscriptions->getCollection()->transform(function ($subscription) {
             $subscription->latest_payment = DB::table('subscription_payments')
                 ->where('admin_subscription_id', $subscription->id)
                 ->where('status', 'success')
@@ -134,13 +137,18 @@ class SuperAdminController extends Controller
         $totalTransaction = DB::table('subscription_payments')
             ->where('status', 'success')
             ->sum('amount');
+        $pausedSubscribers = DB::table('admin_subscriptions')
+            ->where('status', 'paused')
+            ->distinct()
+            ->count('admin_id');
 
         return view('SuperAdmin.subscribers', compact(
             'subscriptions',
             'totalSubscribers',
             'activeSubscribers',
             'expiredSubscribers',
-            'totalTransaction'
+            'totalTransaction',
+            'pausedSubscribers'
         ));
     }
 
@@ -394,5 +402,111 @@ class SuperAdminController extends Controller
             'Lakshadweep',
             'Puducherry',
         ];
+    }
+    public function pauseSubscription($id, CashfreeSubscriptionService $cashfree)
+    {
+       
+        $subscription = AdminSubscription::findOrFail($id);
+
+        if ($subscription->status !== 'active') {
+            return back()->with('error', 'Only active subscriptions can be paused.');
+        }
+
+        try {
+            $cashfree->manageSubscription(
+                $subscription->cashfree_subscription_id,
+                'PAUSE'
+            );
+
+            $subscription->update([
+                'status' => 'paused',
+                'cashfree_status' => 'PAUSED',
+            ]);
+
+            return back()->with('success', 'Subscription paused successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Super Admin subscription pause failed', [
+                'subscription_id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'Unable to pause subscription.');
+        }
+    }
+
+    public function resumeSubscription($id, CashfreeSubscriptionService $cashfree)
+    {
+        $subscription = AdminSubscription::findOrFail($id);
+
+        if ($subscription->status !== 'paused') {
+            return back()->with('error', 'Only paused subscriptions can be resumed.');
+        }
+
+        try {
+            $cashfreeData = $cashfree->getSubscription(
+                $subscription->cashfree_subscription_id
+            );
+
+            $nextScheduledTime = $cashfreeData['next_schedule_date'] ?? null;
+
+            if (!$nextScheduledTime || now()->parse($nextScheduledTime)->isPast()) {
+                $nextScheduledTime = now('Asia/Kolkata')
+                    ->addMonth()
+                    ->setTime(10, 0)
+                    ->toIso8601String();
+            }
+
+            $cashfree->manageSubscription(
+                $subscription->cashfree_subscription_id,
+                'ACTIVATE',
+                ['next_scheduled_time' => $nextScheduledTime]
+            );
+
+            $subscription->update([
+                'status' => 'active',
+                'cashfree_status' => 'ACTIVE',
+                'next_schedule_date' => $nextScheduledTime,
+            ]);
+
+            return back()->with('success', 'Subscription resumed successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Super Admin subscription resume failed', [
+                'subscription_id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'Unable to resume subscription.');
+        }
+    }
+
+    public function cancelSubscription($id, CashfreeSubscriptionService $cashfree)
+    {
+        $subscription = AdminSubscription::findOrFail($id);
+
+        if (!in_array($subscription->status, ['active', 'paused'], true)) {
+            return back()->with('error', 'This subscription cannot be cancelled.');
+        }
+
+        try {
+            $cashfree->manageSubscription(
+                $subscription->cashfree_subscription_id,
+                'CANCEL'
+            );
+
+            $subscription->update([
+                'status' => 'cancelled',
+                'cashfree_status' => 'CANCELLED',
+                'cancelled_at' => now(),
+            ]);
+
+            return back()->with('success', 'Subscription cancelled successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Super Admin subscription cancellation failed', [
+                'subscription_id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'Unable to cancel subscription.');
+        }
     }
 }

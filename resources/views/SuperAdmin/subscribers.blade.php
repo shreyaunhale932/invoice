@@ -32,20 +32,20 @@
             <div class="stat-item">
                 <div class="stat-label">Total subscribers</div>
                 <div class="stat-value">{{ $totalSubscribers }}</div>
-                <div class="stat-note">+18 this month</div>
+                <div class="stat-note">All time</div>
             </div>
 
             <div class="stat-item">
                 <div class="stat-label">Active</div>
                 <div class="stat-value">{{ $activeSubscribers }}</div>
-                <div class="stat-note">87% of total</div>
+                <div class="stat-note">Currently active</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Paused</div>
+                <div class="stat-value">{{ $pausedSubscribers }}</div>
+                <div class="stat-note">Currently paused</div>
             </div>
 
-            <div class="stat-item">
-                <div class="stat-label">Trial</div>
-                <div class="stat-value">124</div>
-                <div class="stat-note">28 expiring soon</div>
-            </div>
 
             <div class="stat-item">
                 <div class="stat-label">Expired</div>
@@ -161,7 +161,10 @@
                                         data-payment-method="{{ $subscription->latest_payment->payment_method ?? '' }}"
                                         data-payment-date="{{ $subscription->latest_payment->paid_at ?? '' }}"
                                         data-payment-amount="{{ $subscription->latest_payment->amount ?? '' }}"
-                                        data-payment-status="{{ $subscription->latest_payment->status ?? '' }}">
+                                        data-payment-status="{{ $subscription->latest_payment->status ?? '' }}"
+                                        data-pause-url="{{ route('superadmin.subscribers.pause', $subscription->id) }}"
+                                        data-resume-url="{{ route('superadmin.subscribers.resume', $subscription->id) }}"
+                                        data-cancel-url="{{ route('superadmin.subscribers.cancel', $subscription->id) }}">
                                         <i class="bi bi-eye"></i>
                                     </button>
                                 </td>
@@ -176,11 +179,28 @@
             </div>
 
             <div class="table-footer">
-                <div>Showing 1–5 of 5</div>
+                <div>
+                    Showing {{ $subscriptions->firstItem() ?? 0 }}–{{ $subscriptions->lastItem() ?? 0 }}
+                    of {{ $subscriptions->total() }}
+                </div>
+
                 <div class="pagination-buttons">
-                    <button type="button" disabled>Previous</button>
-                    <button type="button" class="active">1</button>
-                    <button type="button" disabled>Next</button>
+                    <a href="{{ $subscriptions->previousPageUrl() ?? '#' }}"
+                        class="{{ $subscriptions->onFirstPage() ? 'disabled' : '' }}">
+                        Previous
+                    </a>
+
+                    @foreach ($subscriptions->getUrlRange(1, $subscriptions->lastPage()) as $page => $url)
+                        <a href="{{ $url }}"
+                            class="{{ $subscriptions->currentPage() == $page ? 'active' : '' }}">
+                            {{ $page }}
+                        </a>
+                    @endforeach
+
+                    <a href="{{ $subscriptions->nextPageUrl() ?? '#' }}"
+                        class="{{ !$subscriptions->hasMorePages() ? 'disabled' : '' }}">
+                        Next
+                    </a>
                 </div>
             </div>
         </div>
@@ -498,86 +518,179 @@
             </div>
         </div>
     </div>
+
+    <form id="subscriberActionForm" method="POST" style="display:none;">
+        @csrf
+    </form>
 @endpush
+@section('scripts')
 <script>
-document.addEventListener('click', function (e) {
-    const button = e.target.closest('.view-subscriber');
+   
+    let currentSubscriberActions = {};
+    let currentSubscriberStatus = '';
 
-    if (!button) return;
+    document.addEventListener('click', function(e) {
+        const button = e.target.closest('.view-subscriber');
+        if (!button) return;
 
-    const data = button.dataset;
+        const data = button.dataset;
 
-    const setValue = (id, value) => {
-        const element = document.getElementById(id);
-        if (element) element.textContent = value || '-';
-    };
+        const setValue = (id, value) => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value || '-';
+        };
 
-    const formatDate = (date) => {
-        if (!date) return '-';
+        const formatDate = (date) => {
+            if (!date) return '-';
 
-        const parsed = new Date(date.replace(' ', 'T'));
+            const parsed = new Date(date.replace(' ', 'T'));
 
-        if (isNaN(parsed)) return '-';
+            if (isNaN(parsed)) return '-';
 
-        return parsed.toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric'
-        });
-    };
+            return parsed.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        };
 
-    const formatAmount = (value) => {
-        if (!value) return '-';
+        const formatAmount = (value) => {
+            if (!value) return '-';
+            return '₹' + Number(value).toLocaleString('en-IN');
+        };
 
-        return '₹' + Number(value).toLocaleString('en-IN');
-    };
+        const status = (data.status || 'pending').toLowerCase();
+        const name = data.name || 'N/A';
 
-    const status = data.status || 'Pending';
-    const name = data.name || 'N/A';
+        currentSubscriberStatus = status;
 
-    // Profile header
-    setValue('subscriberProfileAvatar', name.substring(0, 2).toUpperCase());
-    setValue('subscriberProfileName', name);
-    setValue('subscriberProfileId', 'SUB-' + data.id);
-    setValue('subscriberProfileStatus', status);
+        currentSubscriberActions = {
+            pause: data.pauseUrl,
+            resume: data.resumeUrl,
+            cancel: data.cancelUrl
+        };
 
-    // Dynamic status styling
-    const statusElement = document.getElementById('subscriberProfileStatus');
+        // Profile header
+        setValue('subscriberProfileAvatar', name.substring(0, 2).toUpperCase());
+        setValue('subscriberProfileName', name);
+        setValue('subscriberProfileId', 'SUB-' + data.id);
+        setValue('subscriberProfileStatus', status);
 
-    if (statusElement) {
-        statusElement.className = 'status-badge';
+        const statusElement = document.getElementById('subscriberProfileStatus');
 
-        if (status.toLowerCase() === 'active') {
-            statusElement.classList.add('status-active');
-        } else if (status.toLowerCase() === 'expired') {
-            statusElement.classList.add('status-expired');
-        } else {
-            statusElement.classList.add('status-trial');
+        if (statusElement) {
+            statusElement.className = 'status-badge';
+
+            if (status === 'active') {
+                statusElement.classList.add('status-active');
+            } else if (status === 'expired' || status === 'cancelled') {
+                statusElement.classList.add('status-expired');
+            } else {
+                statusElement.classList.add('status-trial');
+            }
         }
+
+        // Overview
+        setValue('profileSubscriberId', 'SUB-' + data.id);
+        setValue('profilePlanName', data.plan);
+        setValue('profileAmount', formatAmount(data.amount));
+        setValue('profileStartDate', formatDate(data.start));
+        setValue('profileExpiryDate', formatDate(data.end));
+        setValue('profileRenewalDate', formatDate(data.end));
+        setValue('profileSubscriptionStatus', status);
+        setValue('profilePaymentStatus', data.paymentStatus);
+
+        // Customer
+        setValue('profileCustomerName', name);
+        setValue('profileCustomerEmail', data.email);
+        setValue('profileAccountStatus', status);
+        setValue('profileRegistrationDate', formatDate(data.start));
+
+        // Payments
+        setValue('profileTransactionId', data.paymentId);
+        setValue('profilePaymentMethod', data.paymentMethod);
+        setValue('profileLastPayment', formatDate(data.paymentDate));
+        setValue('profilePaymentAmount', formatAmount(data.paymentAmount));
+        setValue('profileTransactionStatus', data.paymentStatus);
+        setValue('profileInvoice', '-');
+
+        // Pause / Resume button
+        const pauseButton = document.getElementById('pauseSubscriptionBtn');
+
+        if (pauseButton) {
+            if (status === 'active') {
+                pauseButton.style.display = '';
+                pauseButton.innerHTML =
+                    '<i class="bi bi-pause-circle"></i><span>Pause Subscription</span>';
+            } else if (status === 'paused') {
+                pauseButton.style.display = '';
+                pauseButton.innerHTML =
+                    '<i class="bi bi-play-circle"></i><span>Resume Subscription</span>';
+            } else {
+                pauseButton.style.display = 'none';
+            }
+        }
+
+        // Cancel button
+        const cancelButton = document.getElementById('cancelSubscriptionBtn');
+
+        if (cancelButton) {
+            cancelButton.style.display = ['active', 'paused'].includes(status) ? '' : 'none';
+        }
+    });
+
+    // Open Pause / Resume confirmation
+    document.getElementById('pauseSubscriptionBtn')?.addEventListener('click', function() {
+        const isPaused = currentSubscriberStatus === 'paused';
+
+        document.getElementById('pauseSubscriptionTitle').textContent =
+            isPaused ? 'Resume this subscription?' : 'Pause this subscription?';
+
+        document.querySelector('#pauseSubscriptionModal .subscriber-cancel-confirmation p')
+            .textContent = isPaused ?
+            'The subscription will be activated again.' :
+            'The subscription will remain paused until you resume it.';
+
+        document.getElementById('confirmPauseSubscriptionBtn').textContent =
+            isPaused ? 'Resume' : 'Pause';
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('pauseSubscriptionModal')
+        ).show();
+    });
+
+    // Confirm Pause / Resume
+    document.getElementById('confirmPauseSubscriptionBtn')?.addEventListener('click', function() {
+        const isPaused = currentSubscriberStatus === 'paused';
+
+        submitSubscriberAction(
+            isPaused ? currentSubscriberActions.resume : currentSubscriberActions.pause
+        );
+    });
+
+    // Open Cancel confirmation
+    document.getElementById('cancelSubscriptionBtn')?.addEventListener('click', function() {
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('cancelSubscriptionModal')
+        ).show();
+    });
+
+    // Confirm Cancel
+    document.getElementById('confirmCancelSubscriptionBtn')?.addEventListener('click', function() {
+        submitSubscriberAction(currentSubscriberActions.cancel);
+    });
+
+    // Submit action to Laravel
+    function submitSubscriberAction(url) {
+  
+        if (!url) {
+            alert('Action URL not found.');
+            return;
+        }
+
+        const form = document.getElementById('subscriberActionForm');
+        form.action = url;
+        form.submit();
     }
-
-    // Overview
-    setValue('profileSubscriberId', 'SUB-' + data.id);
-    setValue('profilePlanName', data.plan);
-    setValue('profileAmount', formatAmount(data.amount));
-    setValue('profileStartDate', formatDate(data.start));
-    setValue('profileExpiryDate', formatDate(data.end));
-    setValue('profileRenewalDate', formatDate(data.end));
-    setValue('profileSubscriptionStatus', status);
-    setValue('profilePaymentStatus', data.paymentStatus);
-
-    // Customer
-    setValue('profileCustomerName', name);
-    setValue('profileCustomerEmail', data.email);
-    setValue('profileAccountStatus', status);
-    setValue('profileRegistrationDate', formatDate(data.start));
-
-    // Payments
-    setValue('profileTransactionId', data.paymentId);
-    setValue('profilePaymentMethod', data.paymentMethod);
-    setValue('profileLastPayment', formatDate(data.paymentDate));
-    setValue('profilePaymentAmount', formatAmount(data.paymentAmount));
-    setValue('profileTransactionStatus', data.paymentStatus);
-    setValue('profileInvoice', '-');
-});
 </script>
+@endsection

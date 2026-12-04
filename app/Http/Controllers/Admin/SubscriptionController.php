@@ -31,17 +31,17 @@ class SubscriptionController extends Controller
                 'trial_text' => '30 days free · Cancel anytime',
                 'monthly' => [
                     'name' => 'Basic Monthly',
-                  'amount' => 2973.60,
-                   'base_amount' => 2520,
+                    'amount' => 2973.60,
+                    'base_amount' => 2520,
                     'cut_price' => 3500,
                     'discount_badge' => 'SAVE 15%',
                     'billing_note' => 'Billed monthly ',
                 ],
                 'yearly' => [
                     'name' => 'Basic Yearly',
-                   'amount' => 34810,
-                     'base_amount' => 29500,
-                   'monthly_equivalent' => 2520,
+                    'amount' => 34810,
+                    'base_amount' => 29500,
+                    'monthly_equivalent' => 2520,
                     'cut_price' => 3500,
                     'discount_badge' => 'SAVE 29%',
                     'billing_note' => 'Billed annually ',
@@ -153,13 +153,13 @@ class SubscriptionController extends Controller
 
         // Prevent another subscription while one is active
         $activeSubscription = AdminSubscription::where('admin_id', $admin->id)
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'paused'])
             ->exists();
 
         if ($activeSubscription) {
             return response()->json([
                 'success' => false,
-                'message' => 'You already have an active subscription.',
+                'message' => 'You already have an active or paused subscription. Please resume or cancel it before purchasing another plan.',
             ], 422);
         }
 
@@ -194,7 +194,7 @@ class SubscriptionController extends Controller
 
         try {
             $returnUrl = route('admin.subscription.return');
-            
+
             $response = $cashfree->createSubscription(
                 $admin,
                 $planId,
@@ -207,7 +207,7 @@ class SubscriptionController extends Controller
                 'subscription_session_id' => $response['subscription_session_id'] ?? null,
                 'cashfree_status' => $response['subscription_status'] ?? null,
                 'authorization_status' =>
-                    $response['authorization_details']['authorization_status'] ?? null,
+                $response['authorization_details']['authorization_status'] ?? null,
                 'next_schedule_date' => $response['next_schedule_date'] ?? null,
             ]);
 
@@ -218,7 +218,7 @@ class SubscriptionController extends Controller
                 'message' => 'Subscription created successfully.',
                 'subscription_id' => $subscription->id,
                 'subscription_session_id' =>
-                    $response['subscription_session_id'] ?? null,
+                $response['subscription_session_id'] ?? null,
                 'cashfree_status' => $response['subscription_status'] ?? null,
             ]);
         } catch (Throwable $e) {
@@ -302,7 +302,7 @@ class SubscriptionController extends Controller
         $pendingId = $request->session()->pull('pending_subscription_id');
 
         $subscription = AdminSubscription::where('admin_id', $admin->id)
-            ->when($pendingId, fn ($query) => $query->where('id', $pendingId))
+            ->when($pendingId, fn($query) => $query->where('id', $pendingId))
             ->where('status', 'pending')
             ->latest('id')
             ->first();
@@ -360,7 +360,7 @@ class SubscriptionController extends Controller
         $admin = Auth::guard('admin')->user();
 
         $activeSubscription = AdminSubscription::where('admin_id', $admin->id)
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'paused'])
             ->latest('id')
             ->first();
 
@@ -381,10 +381,12 @@ class SubscriptionController extends Controller
             $renewalTotal = (float) $activeSubscription->amount;
             $renewalBase = round($renewalTotal / 1.18, 2);
             $renewalGst = round($renewalTotal - $renewalBase, 2);
-            $displayMonthly = $isYearly ? round($renewalBase / 12, 0) : round($renewalBase, 0);
 
             $planKey = $this->resolvePlanKey($activeSubscription);
             $shortName = $planKey ? ucfirst($planKey) : $activeSubscription->plan_name;
+
+            $catalog = $this->planCatalog();
+            $displayAmount = $catalog[$planKey][$cycle]['base_amount'] ?? $renewalBase;
 
             $summary = [
                 'plan_title' => str_contains(strtolower($activeSubscription->plan_name), 'plan')
@@ -396,7 +398,7 @@ class SubscriptionController extends Controller
                 'billing_cycle_label' => $isYearly ? 'Yearly' : 'Monthly',
                 'billing_period_text' => $isYearly ? 'Yearly billing' : 'Monthly billing',
                 'duration_label' => $isYearly ? '12 months' : '1 month',
-                'display_monthly' => $displayMonthly,
+                'display_monthly' => $displayAmount,
                 'renewal_base' => $renewalBase,
                 'renewal_gst' => $renewalGst,
                 'renewal_total' => $renewalTotal,
@@ -404,6 +406,8 @@ class SubscriptionController extends Controller
                 'expiry_date' => $expiryDate->format('d M Y'),
                 'days_remaining' => $daysRemaining,
                 'progress_percent' => $progressPercent,
+                'display_amount' => $displayAmount,
+                'display_unit' => $isYearly ? '/ year' : '/ month',
             ];
         }
 
@@ -422,7 +426,7 @@ class SubscriptionController extends Controller
         $admin = Auth::guard('admin')->user();
 
         $activeSubscription = AdminSubscription::where('admin_id', $admin->id)
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'paused'])
             ->latest('id')
             ->first();
 
@@ -449,5 +453,124 @@ class SubscriptionController extends Controller
         $filename = str_replace('/', '_', $invoice->invoice_number) . '.pdf';
 
         return Storage::disk('local')->download($invoice->pdf_path, $filename);
+    }
+    private function getManageableSubscription(string $status): AdminSubscription
+    {
+        $admin = Auth::guard('admin')->user();
+
+        return AdminSubscription::where('admin_id', $admin->id)
+            ->where('status', $status)
+            ->latest('id')
+            ->firstOrFail();
+    }
+
+    /**
+     * Pause subscription immediately.
+     */
+    public function pause(CashfreeSubscriptionService $cashfree)
+    {
+        try {
+            $subscription = $this->getManageableSubscription('active');
+
+            $cashfree->manageSubscription(
+                $subscription->cashfree_subscription_id,
+                'PAUSE'
+            );
+
+            $subscription->update([
+                'status' => 'paused',
+                'cashfree_status' => 'PAUSED',
+            ]);
+
+            return back()->with('success', 'Subscription paused successfully.');
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Unable to pause subscription. Please try again.');
+        }
+    }
+
+    /**
+     * Resume a paused subscription.
+     */
+    public function resume(CashfreeSubscriptionService $cashfree)
+    {
+        try {
+            $subscription = $this->getManageableSubscription('paused');
+
+            // Fetch the latest schedule from Cashfree.
+            $response = $cashfree->getSubscription(
+                $subscription->cashfree_subscription_id
+            );
+
+            $nextSchedule = $response['next_schedule_date'] ?? null;
+
+            // Prefer the next scheduled date returned by Cashfree.
+            if ($nextSchedule && Carbon::parse($nextSchedule)->isFuture()) {
+                $nextChargeDate = Carbon::parse($nextSchedule);
+            } else {
+                // If the previous schedule has passed, calculate the next billing date.
+                $nextChargeDate = Carbon::now('Asia/Kolkata');
+
+                if ($subscription->billing_cycle === 'yearly') {
+                    $nextChargeDate->addYear();
+                } else {
+                    $nextChargeDate->addMonth();
+                }
+
+                $nextChargeDate->setTime(10, 0, 0);
+            }
+
+            $nextScheduledTime = $nextChargeDate
+                ->timezone('Asia/Kolkata')
+                ->toIso8601String();
+
+            $cashfree->manageSubscription(
+                $subscription->cashfree_subscription_id,
+                'ACTIVATE',
+                [
+                    'next_scheduled_time' => $nextScheduledTime,
+                ]
+            );
+
+            $subscription->update([
+                'status' => 'active',
+                'cashfree_status' => 'ACTIVE',
+                'next_schedule_date' => $nextChargeDate,
+            ]);
+
+            return back()->with('success', 'Subscription resumed successfully.');
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Unable to resume subscription. Please try again.');
+        }
+    }
+
+    /**
+     * Cancel subscription.
+     */
+    public function cancel(CashfreeSubscriptionService $cashfree)
+    {
+        try {
+            $subscription = $this->getManageableSubscription('active');
+
+            $cashfree->manageSubscription(
+                $subscription->cashfree_subscription_id,
+                'CANCEL'
+            );
+
+            $subscription->update([
+                'status' => 'cancelled',
+                'cashfree_status' => 'CANCELLED',
+                'cancelled_at' => now(),
+            ]);
+
+            return back()->with('success', 'Subscription cancelled successfully.');
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Unable to cancel subscription. Please try again.');
+        }
     }
 }

@@ -77,7 +77,7 @@ class RegistrationController extends Controller
             ], 600);
 
             // Send OTP via Mail
-            Mail::to($request->email)->send(new OTPMail($otp));
+            Mail::to($request->email)->bcc('shital.chauhan@sirsonite.com')->send(new OTPMail($otp));
 
             return response()->json([
                 'success' => true,

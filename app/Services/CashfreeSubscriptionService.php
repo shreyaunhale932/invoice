@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
+
 class CashfreeSubscriptionService
 {
     protected string $baseUrl;
@@ -68,6 +69,46 @@ class CashfreeSubscriptionService
 
         return $response->json();
     }
+    public function manageSubscription(
+    string $subscriptionId,
+    string $action,
+    array $actionDetails = []
+) {
+   
+    $allowedActions = ['PAUSE', 'CANCEL', 'ACTIVATE'];
+
+    if (!in_array($action, $allowedActions, true)) {
+        throw new RuntimeException('Invalid subscription action.');
+    }
+
+    $payload = [
+        'subscription_id' => $subscriptionId,
+        'action' => $action,
+    ];
+
+    if (!empty($actionDetails)) {
+        $payload['action_details'] = $actionDetails;
+    }
+
+    $response = $this->request()->post(
+        '/subscriptions/' . $subscriptionId . '/manage',
+        $payload
+    );
+    \Log::info('Cashfree manage subscription response', [
+    'subscription_id' => $subscriptionId,
+    'action' => $action,
+    'http_status' => $response->status(),
+    'response' => $response->json(),
+]);
+
+    if ($response->failed()) {
+        throw new RuntimeException(
+            'Cashfree subscription management failed: ' . $response->body()
+        );
+    }
+
+    return $response->json();
+}
     public function getSubscription(string $subscriptionId)
     {
         $response = $this->request()->get('/subscriptions/' . $subscriptionId);

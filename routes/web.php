@@ -125,6 +125,13 @@ Route::middleware(['auth.check', 'checkUserRole:superadmin'])->group(function ()
     Route::patch('/demo-requests/{id}/status', [\App\Http\Controllers\DemoRequestController::class, 'updateStatus'])->name('superadmin.demo-requests.update-status');
     Route::delete('/demo-requests/{id}', [\App\Http\Controllers\DemoRequestController::class, 'destroy'])->name('superadmin.demo-requests.destroy');
 
+Route::post('/superadmin/subscribers/{id}/pause', [SuperAdminController::class, 'pauseSubscription'])->name('superadmin.subscribers.pause');
+
+Route::post('/superadmin/subscribers/{id}/resume', [SuperAdminController::class, 'resumeSubscription'])->name('superadmin.subscribers.resume');
+
+Route::post('/superadmin/subscribers/{id}/cancel', [SuperAdminController::class, 'cancelSubscription'])->name('superadmin.subscribers.cancel');
+
+
     Route::get('/cms', [\App\Http\Controllers\CMSController::class, 'index'])->name('superadmin.cms');
     Route::get('/cms/seo', [\App\Http\Controllers\CmsSeoPageController::class, 'index'])->name('superadmin.cms.seo.index');
     Route::put('/cms/seo/{page}', [\App\Http\Controllers\CmsSeoPageController::class, 'update'])->name('superadmin.cms.seo.update');
@@ -437,7 +444,11 @@ Route::get('/plan-subscription', [\App\Http\Controllers\Admin\SubscriptionContro
 Route::get('/plan-subscription/return-complete', [\App\Http\Controllers\Admin\SubscriptionController::class, 'returnComplete'])->name('admin.subscription.return.complete');
 Route::get('/plan-subscription/plans', [\App\Http\Controllers\Admin\SubscriptionController::class, 'plans'])->name('admin.subscription.plans');
 Route::get('/plan-subscription/invoices/{invoice}/download', [\App\Http\Controllers\Admin\SubscriptionController::class, 'downloadInvoice'])->name('admin.subscription.invoice.download');
+Route::post('/subscription/pause', [\App\Http\Controllers\Admin\SubscriptionController::class,'pause'])->name('admin.subscription.pause');
 
+Route::post('/subscription/resume', [\App\Http\Controllers\Admin\SubscriptionController::class,'resume'])->name('admin.subscription.resume');
+
+Route::post('/subscription/cancel', [\App\Http\Controllers\Admin\SubscriptionController::class,'cancel'])->name('admin.subscription.cancel');
 // Invoice Template Routes
     Route::get(
         '/invoice-template/editor',
