@@ -53,10 +53,12 @@
 
                         <div class="plan-actions">
                             @if ($summary)
-                                <button class="primary-button" type="button" data-bs-toggle="modal"
-                                    data-bs-target="#renewalModal">
-                                    Renew Plan
-                                </button>
+                                @if (in_array(strtolower($summary['status'] ?? ''), ['expired', 'cancelled']))
+                                    <button class="primary-button" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#renewalModal">
+                                        Renew Plan
+                                    </button>
+                                @endif
                                 <a href="{{ route('admin.subscription.plans') }}" class="secondary-button">
                                     View Plans
                                 </a>

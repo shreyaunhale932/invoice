@@ -408,6 +408,7 @@ class SubscriptionController extends Controller
                 'progress_percent' => $progressPercent,
                 'display_amount' => $displayAmount,
                 'display_unit' => $isYearly ? '/ year' : '/ month',
+                'status' => strtolower($activeSubscription->status),
             ];
         }
 
