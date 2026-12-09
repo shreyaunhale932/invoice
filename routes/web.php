@@ -98,6 +98,7 @@ Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 // });
 // Super Admin can add Admins
 Route::middleware(['auth.check', 'checkUserRole:superadmin'])->group(function () {
+    Route::get('/superadmin/subscription-invoices/{invoice}/download',[SuperAdminController::class, 'downloadSubscriptionInvoice'])->name('superadmin.subscription.invoice.download');
     Route::get('/superadmin/dashboard', [SuperAdminController::class, 'dashboard'])->name('superadmin.dashboard');
     Route::get('/superadmin/customers', [SuperAdminController::class, 'customers'])->name('superadmin.customers');
     Route::get('/superadmin/orders', [SuperAdminController::class, 'orders'])->name('superadmin.orders');

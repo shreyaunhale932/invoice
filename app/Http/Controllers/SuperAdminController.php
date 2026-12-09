@@ -89,18 +89,33 @@ class SuperAdminController extends Controller
         ));
     }
 
-   public function orders()
-{
-    $invoices = SubscriptionInvoice::with([
-        'subscription.admin',
-        'payment'
-    ])
-    ->orderByDesc('issued_at')
-    ->get();
+    public function orders()
+    {
+        $invoices = SubscriptionInvoice::with([
+            'subscription.admin',
+            'payment'
+        ])
+            ->orderByDesc('issued_at')
+            ->get();
 
-    return view('SuperAdmin.orders', compact('invoices'));
-}
+        return view('SuperAdmin.orders', compact('invoices'));
+    }
+    public function downloadSubscriptionInvoice(SubscriptionInvoice $invoice, \App\Services\SubscriptionInvoiceService $invoiceService)
+    {
+        $invoice->load('subscription');
 
+        if (!$invoice->subscription) {
+            abort(404, 'Subscription invoice not found.');
+        }
+
+        if (!$invoice->pdf_path || !\Illuminate\Support\Facades\Storage::disk('local')->exists($invoice->pdf_path)) {
+            $invoice = $invoiceService->generatePdf($invoice);
+        }
+
+        $filename = str_replace('/', '_', $invoice->invoice_number) . '.pdf';
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($invoice->pdf_path, $filename);
+    }
     // public function subscribers()
     // {
     //     return view('SuperAdmin.subscribers');
@@ -413,7 +428,7 @@ class SuperAdminController extends Controller
     }
     public function pauseSubscription($id, CashfreeSubscriptionService $cashfree)
     {
-       
+
         $subscription = AdminSubscription::findOrFail($id);
 
         if ($subscription->status !== 'active') {
