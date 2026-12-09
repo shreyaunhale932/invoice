@@ -1,9 +1,38 @@
+
 @extends('layout.superadmin')
 
 @section('title', 'Orders - JewelERP Super Admin')
 
 @section('content')
+@php
+    $totalInvoices = $invoices->count();
+
+    $paidCount = $invoices->filter(function ($invoice) {
+        return in_array(strtolower((string) ($invoice->payment?->status ?? '')), [
+            'paid', 'success', 'successful', 'completed'
+        ]);
+    })->count();
+
+    $pendingCount = $invoices->filter(function ($invoice) {
+        return in_array(strtolower((string) ($invoice->payment?->status ?? '')), [
+            'pending', 'initialized'
+        ]);
+    })->count();
+
+    $failedCount = $invoices->filter(function ($invoice) {
+        return in_array(strtolower((string) ($invoice->payment?->status ?? '')), [
+            'failed', 'cancelled', 'refunded'
+        ]);
+    })->count();
+
+    $paymentStatuses = $invoices
+        ->map(fn ($invoice) => $invoice->payment?->status)
+        ->filter()
+        ->unique();
+@endphp
+
 <div class="customer-page">
+
     <!-- BREADCRUMB -->
     <div class="breadcrumb-area">
         <a href="{{ route('superadmin.dashboard') }}">JewelERP</a>
@@ -16,7 +45,7 @@
         <div>
             <h1 class="page-title">Orders</h1>
             <p class="page-description">
-                Track every customer order from placement through fulfilment.
+                Track subscription invoices and payment details of your customers.
             </p>
         </div>
 
@@ -27,40 +56,48 @@
         </div>
     </div>
 
+    <!-- STATS -->
     <div class="stats-card">
         <div class="stat-item">
-            <div class="stat-label">All orders</div>
-            <div class="stat-value">1,482</div>
-            <div class="stat-note">+42 this month</div>
+            <div class="stat-label">All Invoices</div>
+            <div class="stat-value">{{ $totalInvoices }}</div>
+            <div class="stat-note">Total subscription invoices</div>
+        </div>
+
+        <div class="stat-item">
+            <div class="stat-label">Paid</div>
+            <div class="stat-value">{{ $paidCount }}</div>
+            <div class="stat-note">Successful payments</div>
         </div>
 
         <div class="stat-item">
             <div class="stat-label">Pending</div>
-            <div class="stat-value">38</div>
-            <div class="stat-note">Awaiting action</div>
+            <div class="stat-value">{{ $pendingCount }}</div>
+            <div class="stat-note">Awaiting payment</div>
         </div>
 
         <div class="stat-item">
-            <div class="stat-label">Processing</div>
-            <div class="stat-value">64</div>
-            <div class="stat-note">On schedule</div>
-        </div>
-
-        <div class="stat-item">
-            <div class="stat-label">Completed</div>
-            <div class="stat-value">1,342</div>
-            <div class="stat-note">90.5% fulfilment</div>
+            <div class="stat-label">Failed</div>
+            <div class="stat-value">{{ $failedCount }}</div>
+            <div class="stat-note">Unsuccessful payments</div>
         </div>
     </div>
 
     <!-- FILTERS -->
     <div class="filter-card">
         <div class="tabs-row">
-            <button class="customer-tab active" type="button">All Orders</button>
-            <button class="customer-tab" type="button">Pending Orders</button>
-            <button class="customer-tab" type="button">Processing Orders</button>
-            <button class="customer-tab" type="button">Completed Orders</button>
-            <button class="customer-tab" type="button">Cancelled Orders</button>
+            <button class="customer-tab active" type="button" data-tab-filter="all">
+                All Invoices
+            </button>
+            <button class="customer-tab" type="button" data-tab-filter="paid">
+                Paid
+            </button>
+            <button class="customer-tab" type="button" data-tab-filter="pending">
+                Pending
+            </button>
+            <button class="customer-tab" type="button" data-tab-filter="failed">
+                Failed
+            </button>
         </div>
     </div>
 
@@ -69,15 +106,17 @@
         <div class="table-toolbar">
             <div class="search-box">
                 <i class="bi bi-search"></i>
-                <input type="text" id="customerSearch" placeholder="Search records...">
+                <input type="text" id="customerSearch" placeholder="Search invoices...">
             </div>
 
             <div class="d-flex gap-2">
                 <select class="filter-select" id="orderStatusSelect">
-                    <option value="">All Status</option>
-                    <option value="Paid">Paid</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Refunded">Refunded</option>
+                    <option value="">All Payment Status</option>
+                    @foreach($paymentStatuses as $paymentStatus)
+                        <option value="{{ strtolower($paymentStatus) }}">
+                            {{ ucfirst($paymentStatus) }}
+                        </option>
+                    @endforeach
                 </select>
 
                 <button class="filter-button" type="button">
@@ -94,98 +133,126 @@
             <table class="customer-table orders-table">
                 <thead>
                     <tr>
-                        <th>Order ID <i class="bi bi-arrow-up-short"></i></th>
-                        <th>Customer Name <i class="bi bi-arrow-up-short"></i></th>
-                        <th>Products <i class="bi bi-arrow-up-short"></i></th>
-                        <th>Order Date <i class="bi bi-arrow-up-short"></i></th>
+                        <th>Invoice No. <i class="bi bi-arrow-up-short"></i></th>
+                        <th>Business Name <i class="bi bi-arrow-up-short"></i></th>
+                        <th>Plan <i class="bi bi-arrow-up-short"></i></th>
+                        <th>Billing Cycle <i class="bi bi-arrow-up-short"></i></th>
+                        <th>Invoice Date <i class="bi bi-arrow-up-short"></i></th>
                         <th>Amount <i class="bi bi-arrow-up-short"></i></th>
                         <th>Payment Status <i class="bi bi-arrow-up-short"></i></th>
-                        <th>Delivery Status <i class="bi bi-arrow-up-short"></i></th>
                         <th></th>
                     </tr>
                 </thead>
 
                 <tbody id="customerTableBody">
-                    <tr>
-                        <td class="customer-id">ORD-10478</td>
-                        <td><strong>Shree Jewellers</strong></td>
-                        <td>Basic ERP License</td>
-                        <td>15 Jun 2025</td>
-                        <td><strong>₹2,950</strong></td>
-                        <td><span class="status-badge status-expired">● Refunded</span></td>
-                        <td><span class="status-badge status-expired">● Cancelled</span></td>
-                        <td>
-                            <button class="view-customer" type="button" title="View Order" data-quantity="1" data-invoice="INV-2025-8891">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </td>
-                    </tr>
+                    @forelse($invoices as $invoice)
+                        @php
+                            $paymentStatus = strtolower((string) ($invoice->payment?->status ?? 'unavailable'));
 
-                    <tr>
-                        <td class="customer-id">ORD-10479</td>
-                        <td><strong>Omkar Gold House</strong></td>
-                        <td>Branch Management Pack</td>
-                        <td>16 Jun 2025</td>
-                        <td><strong>₹14,160</strong></td>
-                        <td><span class="status-badge status-active">● Paid</span></td>
-                        <td><span class="status-badge status-active">● Processing</span></td>
-                        <td>
-                            <button class="view-customer" type="button" title="View Order" data-quantity="1" data-invoice="INV-2025-8892">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </td>
-                    </tr>
+                            $statusClass = in_array($paymentStatus, [
+                                'paid', 'success', 'successful', 'completed'
+                            ]) ? 'status-active' : (
+                                in_array($paymentStatus, ['pending', 'initialized'])
+                                    ? 'status-trial'
+                                    : 'status-expired'
+                            );
 
-                    <tr>
-                        <td class="customer-id">ORD-10480</td>
-                        <td><strong>Rajeshwari Jewellers</strong></td>
-                        <td>POS Add-on</td>
-                        <td>17 Jun 2025</td>
-                        <td><strong>₹8,850</strong></td>
-                        <td><span class="status-badge status-trial">● Pending</span></td>
-                        <td><span class="status-badge status-trial">● Pending</span></td>
-                        <td>
-                            <button class="view-customer" type="button" title="View Order" data-quantity="1" data-invoice="INV-2025-8893">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </td>
-                    </tr>
+                            $businessName = $invoice->subscription?->admin?->company
+                                ?: $invoice->customer_name
+                                ?: 'N/A';
 
-                    <tr>
-                        <td class="customer-id">ORD-10481</td>
-                        <td><strong>Mahalaxmi Gold Palace</strong></td>
-                        <td>Premium ERP License</td>
-                        <td>18 Jun 2025</td>
-                        <td><strong>₹35,400</strong></td>
-                        <td><span class="status-badge status-active">● Paid</span></td>
-                        <td><span class="status-badge status-active">● Processing</span></td>
-                        <td>
-                            <button class="view-customer" type="button" title="View Order" data-quantity="1" data-invoice="INV-2025-8894">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </td>
-                    </tr>
+                            $adminName = $invoice->subscription?->admin?->name ?? 'N/A';
+                            $adminEmail = $invoice->subscription?->admin?->email
+                                ?: $invoice->customer_email
+                                ?: 'N/A';
 
-                    <tr>
-                        <td class="customer-id">ORD-10482</td>
-                        <td><strong>Shree Jewellers</strong></td>
-                        <td>Gold Inventory Suite</td>
-                        <td>18 Jun 2025</td>
-                        <td><strong>₹1,18,800</strong></td>
-                        <td><span class="status-badge status-active">● Paid</span></td>
-                        <td><span class="status-badge status-active">● Completed</span></td>
-                        <td>
-                            <button class="view-customer" type="button" title="View Order" data-quantity="1" data-invoice="INV-2025-8895">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </td>
-                    </tr>
+                            $adminPhone = $invoice->subscription?->admin?->phone ?? 'N/A';
+
+                            $searchText = strtolower(implode(' ', [
+                                $invoice->invoice_number,
+                                $businessName,
+                                $adminName,
+                                $adminEmail,
+                                $invoice->subscription?->plan_name,
+                                $invoice->subscription?->billing_cycle,
+                                $paymentStatus,
+                                $invoice->status,
+                            ]));
+                        @endphp
+
+                        <tr
+                            data-search="{{ $searchText }}"
+                            data-payment-status="{{ $paymentStatus }}"
+                            data-invoice-id="{{ $invoice->invoice_number }}"
+                        >
+                            <td class="customer-id">
+                                {{ $invoice->invoice_number }}
+                            </td>
+
+                            <td>
+                                <strong>{{ $businessName }}</strong>
+                            </td>
+
+                            <td>
+                                {{ $invoice->subscription?->plan_name ?? 'N/A' }}
+                            </td>
+
+                            <td>
+                                {{ ucfirst($invoice->subscription?->billing_cycle ?? 'N/A') }}
+                            </td>
+
+                            <td>
+                                {{ $invoice->issued_at?->format('d M Y') ?? 'N/A' }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ $invoice->currency ?? 'INR' }}
+                                    {{ number_format((float) $invoice->total_amount, 2) }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                <span class="status-badge {{ $statusClass }}">
+                                    ● {{ ucfirst($paymentStatus) }}
+                                </span>
+                            </td>
+
+                            <td>
+                               <button
+    class="view-customer"
+    type="button"
+    title="View Invoice"
+    data-business="{{ $invoice->subscription?->admin?->company ?? $invoice->customer_name ?? 'N/A' }}"
+    data-id="{{ $invoice->invoice_number ?? 'N/A' }}"
+    data-status="{{ $invoice->subscription?->status ?? $invoice->status ?? 'Unknown' }}"
+    data-owner="{{ $invoice->subscription?->admin?->name ?? 'N/A' }}"
+    data-email="{{ $invoice->subscription?->admin?->email ?? $invoice->customer_email ?? 'N/A' }}"
+    data-phone="{{ $invoice->subscription?->admin?->phone ?? 'N/A' }}"
+    data-date="{{ $invoice->issued_at?->format('d M Y') ?? 'N/A' }}"
+    data-login="N/A"
+    data-orders="{{ ($invoice->subscription?->plan_name ?? 'N/A') . ' - ' . ($invoice->subscription?->billing_cycle ?? 'N/A') }}"
+>
+    <i class="bi bi-eye"></i>
+</button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                No subscription invoices found.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
 
         <div class="table-footer">
-            <div>Showing 1–5 of 5</div>
+            <div id="invoiceCount">
+                Showing {{ $totalInvoices }} invoice(s)
+            </div>
+
             <div class="pagination-buttons">
                 <button type="button" disabled>Previous</button>
                 <button type="button" class="active">1</button>
@@ -197,64 +264,19 @@
 @endsection
 
 @push('modals')
-<!-- ================= EDIT ORDER MODAL ================= -->
-<div class="modal fade" id="orderEditModal" tabindex="-1" aria-labelledby="orderEditTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered create-ticket-dialog">
-        <div class="modal-content create-ticket-modal">
-            <div class="modal-header create-ticket-header">
-                <div class="create-ticket-icon">
-                    <i class="bi bi-plus-lg"></i>
-                </div>
-                <div class="create-ticket-heading">
-                    <h4 id="orderEditTitle">Edit Order details</h4>
-                    <p>Update the selected record.</p>
-                </div>
-                <button type="button" class="ticket-close-btn" data-bs-dismiss="modal" aria-label="Close">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
 
-            <div class="modal-body create-ticket-body">
-                <form id="orderEditForm">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="orderEditName" class="ticket-form-label">Name / title <span>*</span></label>
-                            <input id="orderEditName" name="title" type="text" class="form-control ticket-form-control" placeholder="Enter name / title" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="orderEditStatus" class="ticket-form-label">Status <span>*</span></label>
-                            <input id="orderEditStatus" name="status" type="text" class="form-control ticket-form-control" placeholder="Enter status" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="orderEditOwner" class="ticket-form-label">Owner <span>*</span></label>
-                            <input id="orderEditOwner" name="owner" type="text" class="form-control ticket-form-control" placeholder="Enter owner" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="orderEditNote" class="ticket-form-label">Internal note <span>*</span></label>
-                            <input id="orderEditNote" name="note" type="text" class="form-control ticket-form-control" placeholder="Enter internal note" required>
-                        </div>
-                    </div>
-                </form>
-            </div>
-
-            <div class="modal-footer create-ticket-footer">
-                <button type="button" class="ticket-cancel-btn" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" form="orderEditForm" class="ticket-save-btn">Save changes</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ================= PROFILE OVERLAY & DRAWER ================= -->
+<!-- PROFILE OVERLAY & DRAWER -->
 <div class="profile-overlay" id="profileOverlay"></div>
 
 <div class="profile-drawer" id="profileDrawer">
+
     <div class="profile-header">
         <div class="profile-header-top">
             <div>
                 <div class="profile-small-label">Detail view</div>
-                <div class="profile-title">Order details</div>
+                <div class="profile-title">Invoice details</div>
             </div>
+
             <button class="close-profile" id="closeProfile" type="button">
                 <i class="bi bi-x-lg"></i>
             </button>
@@ -262,182 +284,382 @@
     </div>
 
     <div class="profile-customer-info">
-        <div class="profile-avatar" id="profileAvatar">SH</div>
+        <div class="profile-avatar" id="profileAvatar">IN</div>
+
         <div>
-            <div class="profile-customer-name" id="profileBusiness">Shree Jewellers</div>
+            <div class="profile-customer-name" id="profileBusiness">-</div>
+
             <div class="profile-customer-meta">
-                <span id="profileCustomerId">ORD-10478</span>
-                <span class="status-badge status-active" id="profileStatus">Active</span>
+                <span id="profileCustomerId">-</span>
+                <span class="status-badge status-active" id="profileStatus">-</span>
             </div>
         </div>
     </div>
 
     <div class="profile-tabs">
-        <button class="profile-tab active" data-tab="overview" type="button">Overview</button>
-     <button class="profile-tab" data-tab="personal">Customer</button>
-        <button class="profile-tab" data-tab="payments">Payment</button>
-        <button class="profile-tab" data-tab="activity">Timeline</button>
+        <button class="profile-tab active" data-tab="overview" type="button">
+            Overview
+        </button>
+
+        <button class="profile-tab" data-tab="personal" type="button">
+            Customer
+        </button>
+
+        <button class="profile-tab" data-tab="payments" type="button">
+            Payment
+        </button>
+
+        <button class="profile-tab" data-tab="activity" type="button">
+            Invoice
+        </button>
     </div>
 
-       <div class="profile-body">
+    <div class="profile-body">
 
-            <div class="profile-content active" id="tab-overview">
+        <!-- OVERVIEW -->
+        <div class="profile-content active" id="tab-overview">
+            <div class="profile-grid">
 
-                <div class="profile-grid">
+                <div class="profile-field">
+                    <label>Invoice Number</label>
+                    <strong id="detailInvoiceNumber">-</strong>
+                </div>
 
-                    <div class="profile-field">
-                        <label>Order ID</label>
-                        <strong id="orderOverviewId">ORD-10478</strong>
-                    </div>
+                <div class="profile-field">
+                    <label>Plan</label>
+                    <strong id="detailPlan">-</strong>
+                </div>
 
-                    <div class="profile-field">
-                        <label>Product Name</label>
-                        <strong id="orderOverviewProduct">Basic ERP License</strong>
-                    </div>
+                <div class="profile-field">
+                    <label>Billing Cycle</label>
+                    <strong id="detailBillingCycle">-</strong>
+                </div>
 
-                    <div class="profile-field">
-                        <label>Order Date</label>
-                        <strong id="orderOverviewDate">15 Jun 2025</strong>
-                    </div>
+                <div class="profile-field">
+                    <label>Invoice Date</label>
+                    <strong id="detailInvoiceDate">-</strong>
+                </div>
 
-                    <div class="profile-field">
-                        <label>Quantity</label>
-                        <strong id="orderOverviewQuantity">1</strong>
-                    </div>
+                <div class="profile-field">
+                    <label>Taxable Amount</label>
+                    <strong id="detailTaxableAmount">-</strong>
+                </div>
 
-                    <div class="profile-field">
-                        <label>Total Amount</label>
-                        <strong id="orderOverviewAmount">₹2,950</strong>
-                    </div>
+                <div class="profile-field">
+                    <label>GST Rate</label>
+                    <strong id="detailGstRate">-</strong>
+                </div>
 
-                    <div class="profile-field">
-                        <label>Payment Status</label>
-                        <strong id="orderOverviewPayment">Refunded</strong>
-                    </div>
+                <div class="profile-field">
+                    <label>Invoice Status</label>
+                    <strong id="detailInvoiceStatus">-</strong>
+                </div>
 
-                    <div class="profile-field">
-                        <label>Delivery Status</label>
-                        <strong id="orderOverviewDelivery">Cancelled</strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Invoice</label>
-                        <strong id="orderOverviewInvoice">INV-2025-8891</strong>
-                    </div>
-
+                <div class="profile-field">
+                    <label>Total Amount</label>
+                    <strong id="detailTotalAmount">-</strong>
                 </div>
 
             </div>
-
-            <!-- PERSONAL -->
-
-            <div class="profile-content" id="tab-personal">
-                <div class="profile-grid">
-                    <div class="profile-field">
-                        <label>Owner Name</label>
-                        <strong id="fieldPersonalOwner">-</strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Email</label>
-                        <strong id="fieldPersonalEmail">devendra@saijewellery.in</strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Phone</label>
-                        <strong id="fieldPersonalPhone">+91 98201 44567</strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Customer ID</label>
-                        <strong>JER-1048
-                        </strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Billing address</label>
-                        <strong id="fieldnill">24, Zaveri Bazaar, Mumbai 400002</strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Shipping address
-                        </label>
-                        <strong>24, Zaveri Bazaar, Mumbai 400002
-
-                        </strong>
-                    </div>
-                </div>
-            </div>
-
-
-            
-
-            <div class="profile-content" id="tab-payments">
-                <div class="profile-grid">
-                    <div class="profile-field">
-                        <label>Transaction ID</label>
-                        <strong>TXN-908821</strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>LPayment method</label>
-                        <strong>UPI</strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Payment gateway
-                        </label>
-                        <strong>Razorpay
-                        </strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Subtotal
-                        </label>
-                        <strong>₹8,850
-                        </strong>
-                    </div>
-
-
-
-                    <div class="profile-field">
-                        <label>GST
-                        </label>
-                        <strong>₹18,122
-                        </strong>
-                    </div>
-
-                    <div class="profile-field">
-                        <label>Payment status
-                        </label>
-                        <strong>
-
-                            Pending
-                        </strong>
-                    </div>
-                </div>
-            </div>
-
-
-
-
-            <div class="profile-content" id="tab-activity">
-                <ol class="order-timeline" id="orderTimeline" aria-label="Order activity timeline"></ol>
-            </div>
-
-
-
         </div>
 
+        <!-- CUSTOMER -->
+        <div class="profile-content" id="tab-personal">
+            <div class="profile-grid">
 
+                <div class="profile-field">
+                    <label>Business Name</label>
+                    <strong id="detailBusinessName">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Admin Name</label>
+                    <strong id="detailAdminName">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Email</label>
+                    <strong id="detailEmail">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Phone</label>
+                    <strong id="detailPhone">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>GSTIN</label>
+                    <strong id="detailGstin">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Place of Supply</label>
+                    <strong id="detailPlaceOfSupply">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Billing Address</label>
+                    <strong id="detailBillingAddress">-</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="profile-content" id="tab-payments">
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label>Payment ID</label>
+                    <strong id="detailPaymentId">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Payment Method</label>
+                    <strong id="detailPaymentMethod">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Payment Date</label>
+                    <strong id="detailPaymentDate">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>Payment Status</label>
+                    <strong id="detailPaymentStatus">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>CGST</label>
+                    <strong id="detailCgst">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>SGST</label>
+                    <strong id="detailSgst">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>IGST</label>
+                    <strong id="detailIgst">-</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- INVOICE -->
+        <div class="profile-content" id="tab-activity">
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label>Invoice Number</label>
+                    <strong id="detailInvoiceNumberPdf">-</strong>
+                </div>
+
+                <div class="profile-field">
+                    <label>PDF Path</label>
+                    <strong id="detailPdfPath">-</strong>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
 
     <div class="profile-footer">
-        <button id="editProfileBtn" type="button">
-            <i class="bi bi-pencil me-2"></i> Edit
-        </button>
-        <button id="saveProfileBtn" class="save-btn" type="button">
-            <i class="bi bi-check2 me-2"></i> Save changes
+        <button id="closeInvoiceDetails" type="button">
+            Close
         </button>
     </div>
+
 </div>
+@endpush
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const searchInput = document.getElementById('customerSearch');
+    const statusSelect = document.getElementById('orderStatusSelect');
+    const tableBody = document.getElementById('customerTableBody');
+    const invoiceCount = document.getElementById('invoiceCount');
+
+    const rows = Array.from(tableBody.querySelectorAll('tr[data-invoice-id]'));
+
+    let activeTab = 'all';
+
+    function getPaymentCategory(status) {
+        status = (status || '').toLowerCase();
+
+        if (['paid', 'success', 'successful', 'completed'].includes(status)) {
+            return 'paid';
+        }
+
+        if (['pending', 'initialized'].includes(status)) {
+            return 'pending';
+        }
+
+        if (['failed', 'cancelled', 'refunded'].includes(status)) {
+            return 'failed';
+        }
+
+        return 'other';
+    }
+
+    function filterInvoices() {
+        const searchValue = (searchInput.value || '').toLowerCase().trim();
+        const selectedStatus = (statusSelect.value || '').toLowerCase();
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const rowSearch = row.dataset.search || '';
+            const paymentStatus = row.dataset.paymentStatus || '';
+            const category = getPaymentCategory(paymentStatus);
+
+            const matchesSearch = rowSearch.includes(searchValue);
+            const matchesStatus = !selectedStatus || paymentStatus === selectedStatus;
+            const matchesTab = activeTab === 'all' || category === activeTab;
+
+            const visible = matchesSearch && matchesStatus && matchesTab;
+
+            row.style.display = visible ? '' : 'none';
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        invoiceCount.textContent = 'Showing ' + visibleCount + ' invoice(s)';
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', filterInvoices);
+    }
+
+    if (statusSelect) {
+        statusSelect.addEventListener('change', filterInvoices);
+    }
+
+    document.querySelectorAll('[data-tab-filter]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            document.querySelectorAll('[data-tab-filter]').forEach(function (tab) {
+                tab.classList.remove('active');
+            });
+
+            button.classList.add('active');
+            activeTab = button.dataset.tabFilter;
+
+            filterInvoices();
+        });
+    });
+
+    // DRAWER
+    const drawer = document.getElementById('profileDrawer');
+    const overlay = document.getElementById('profileOverlay');
+
+    function setDetail(id, value) {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value || 'N/A';
+        }
+    }
+
+    function openDrawer(button) {
+        const data = button.dataset;
+
+        setDetail('profileBusiness', data.business);
+        setDetail('profileCustomerId', data.invoice);
+        setDetail('profileStatus', data.paymentStatus);
+
+        const avatar = document.getElementById('profileAvatar');
+        if (avatar) {
+            avatar.textContent = (data.business || 'IN')
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(word => word.charAt(0))
+                .join('')
+                .toUpperCase();
+        }
+
+        setDetail('detailInvoiceNumber', data.invoice);
+        setDetail('detailPlan', data.plan);
+        setDetail('detailBillingCycle', data.cycle);
+        setDetail('detailInvoiceDate', data.date);
+        setDetail('detailTaxableAmount', data.currency + ' ' + data.taxable);
+        setDetail('detailGstRate', data.gstRate + '%');
+        setDetail('detailInvoiceStatus', data.invoiceStatus);
+        setDetail('detailTotalAmount', data.currency + ' ' + data.total);
+
+        setDetail('detailBusinessName', data.business);
+        setDetail('detailAdminName', data.admin);
+        setDetail('detailEmail', data.email);
+        setDetail('detailPhone', data.phone);
+        setDetail('detailGstin', data.customerGstin);
+        setDetail('detailPlaceOfSupply', data.placeOfSupply);
+        setDetail('detailBillingAddress', data.billingAddress);
+
+        setDetail('detailPaymentId', data.paymentId);
+        setDetail('detailPaymentMethod', data.paymentMethod);
+        setDetail('detailPaymentDate', data.paymentDate);
+        setDetail('detailPaymentStatus', data.paymentStatus);
+        setDetail('detailCgst', data.currency + ' ' + data.cgst);
+        setDetail('detailSgst', data.currency + ' ' + data.sgst);
+        setDetail('detailIgst', data.currency + ' ' + data.igst);
+
+        setDetail('detailInvoiceNumberPdf', data.invoice);
+        setDetail('detailPdfPath', data.pdfPath);
+
+        document.querySelectorAll('.profile-tab').forEach(function (tab) {
+            tab.classList.remove('active');
+        });
+
+        document.querySelectorAll('.profile-content').forEach(function (content) {
+            content.classList.remove('active');
+        });
+
+        document.querySelector('.profile-tab[data-tab="overview"]')?.classList.add('active');
+        document.getElementById('tab-overview')?.classList.add('active');
+
+        drawer.classList.add('active');
+        overlay.classList.add('active');
+    }
+
+    function closeDrawer() {
+        drawer.classList.remove('active');
+        overlay.classList.remove('active');
+    }
+
+    document.querySelectorAll('.view-customer').forEach(function (button) {
+        button.addEventListener('click', function () {
+            openDrawer(button);
+        });
+    });
+
+    document.getElementById('closeProfile')?.addEventListener('click', closeDrawer);
+    document.getElementById('closeInvoiceDetails')?.addEventListener('click', closeDrawer);
+    overlay?.addEventListener('click', closeDrawer);
+
+    // DRAWER TABS
+    document.querySelectorAll('.profile-tab').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const tabName = button.dataset.tab;
+
+            document.querySelectorAll('.profile-tab').forEach(function (tab) {
+                tab.classList.remove('active');
+            });
+
+            document.querySelectorAll('.profile-content').forEach(function (content) {
+                content.classList.remove('active');
+            });
+
+            button.classList.add('active');
+            document.getElementById('tab-' + tabName)?.classList.add('active');
+        });
+    });
+
+});
+</script>
 @endpush

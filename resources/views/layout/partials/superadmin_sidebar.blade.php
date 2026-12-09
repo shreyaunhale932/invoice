@@ -40,7 +40,7 @@
 
         <div class="collapse show" id="commercialMenu">
             <div class="submenu">
-                <a href="{{ route('superadmin.plans') }}" class="{{ Request::routeIs('superadmin.plans') ? 'active' : '' }}">Plans &amp; Pricing</a>
+             <!--   <a href="{{ route('superadmin.plans') }}" class="{{ Request::routeIs('superadmin.plans') ? 'active' : '' }}">Plans &amp; Pricing</a> -->
                 <a href="{{ route('superadmin.coupons') }}" class="{{ Request::routeIs('superadmin.coupons') ? 'active' : '' }}">Coupons &amp; Offers</a>
             </div>
         </div>

@@ -1267,8 +1267,14 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function () {
   const customerSearch = document.getElementById('customerSearch')
   const addCustomerButton = document.getElementById('addCustomerBtn')
-  if (!customerSearch || !document.getElementById('profileDrawer')) return
-
+  // if (!customerSearch || !document.getElementById('profileDrawer')) return
+if (
+    !customerSearch ||
+    !document.getElementById('profileDrawer') ||
+    document.getElementById('orderOverviewId')
+) {
+    return;
+}
   /* ================= SEARCH ================= */
 
   customerSearch.addEventListener('input', function () {
@@ -1884,7 +1890,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const orderEditForm = document.getElementById('orderEditForm')
   const orderEditModalElement = document.getElementById('orderEditModal')
 
-  if (!orderTableBody || !profileDrawer || !profileOverlay || !orderEditForm) return
+  if (!orderTableBody || !profileDrawer || !profileOverlay) return
 
   const orderEditModal = orderEditModalElement
     ? bootstrap.Modal.getOrCreateInstance(orderEditModalElement)
@@ -1969,43 +1975,74 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.style.overflow = ''
   }
 
-  orderTableBody.addEventListener('click', function (event) {
-    const row = event.target.closest('tr')
-    if (!row || !orderTableBody.contains(row)) return
 
-    const viewButton = event.target.closest('.view-customer') || row.querySelector('.view-customer')
-    if (!viewButton) return
+orderTableBody.addEventListener('click', function (event) {
+    const viewButton = event.target.closest('.view-customer');
+    if (!viewButton || !orderTableBody.contains(viewButton)) return;
 
-    activeOrderButton = viewButton
-    const cells = row.cells
-    const getCellText = index => cells[index].textContent.trim().replace(/^●\s*/, '')
+    activeOrderButton = viewButton;
 
-    document.getElementById('profileBusiness').textContent = getCellText(1)
-    document.getElementById('profileCustomerId').textContent = getCellText(0)
-    document.getElementById('profileStatus').textContent = getCellText(6)
-    const customerField = profileDrawer.querySelector('#fieldPersonalOwner')
-    if (customerField) customerField.textContent = getCellText(1)
+    const row = viewButton.closest('tr');
+    const cells = row.cells;
 
-    const orderOverview = {
-      orderOverviewId: getCellText(0),
-      orderOverviewProduct: getCellText(2),
-      orderOverviewDate: getCellText(3),
-      orderOverviewQuantity: viewButton.dataset.quantity || '1',
-      orderOverviewAmount: getCellText(4),
-      orderOverviewPayment: getCellText(5),
-      orderOverviewDelivery: getCellText(6),
-      orderOverviewInvoice: viewButton.dataset.invoice || '—'
-    }
+    const getCellText = index =>
+        cells[index]?.textContent.trim().replace(/^●\s*/, '') || '—';
 
-    Object.keys(orderOverview).forEach(function (fieldId) {
-      document.getElementById(fieldId).textContent = orderOverview[fieldId]
-    })
-    renderOrderTimeline(orderOverview.orderOverviewDate, orderOverview.orderOverviewPayment, orderOverview.orderOverviewDelivery)
+    const data = viewButton.dataset;
 
-    profileDrawer.classList.add('active')
-    profileOverlay.classList.add('active')
-    document.body.style.overflow = 'hidden'
-  })
+    // Header details
+    const setText = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) {
+            element.textContent = value || '—';
+        }
+    };
+
+    setText('profileBusiness', data.business);
+    setText('profileCustomerId', data.id);
+    setText('profileStatus', getCellText(6));
+
+    // Invoice details
+    setText('detailInvoiceNumber', data.id);
+    setText('detailPlan', getCellText(2));
+    setText('detailBillingCycle', getCellText(3));
+    setText('detailInvoiceDate', data.date || getCellText(4));
+    setText('detailTotalAmount', getCellText(5));
+    setText('detailPaymentStatus', getCellText(6));
+
+    // Business / customer details
+    setText('detailBusinessName', data.business);
+    setText('detailAdminName', data.owner);
+    setText('detailEmail', data.email);
+    setText('detailPhone', data.phone);
+
+    // Invoice status is not provided separately in the current button data.
+    setText('detailInvoiceStatus', '—');
+
+    // Payment details not currently available in the button/table.
+    setText('detailPaymentId', '—');
+    setText('detailPaymentMethod', '—');
+    setText('detailPaymentDate', '—');
+
+    // GST details not currently available.
+    setText('detailTaxableAmount', '—');
+    setText('detailGstRate', '—');
+    setText('detailCgst', '—');
+    setText('detailSgst', '—');
+    setText('detailIgst', '—');
+
+    // Additional details
+    setText('detailPlaceOfSupply', '—');
+    setText('detailBillingAddress', '—');
+    setText('detailInvoiceNumberPdf', data.id);
+    setText('detailPdfPath', '—');
+
+    // Open drawer
+    profileDrawer.classList.add('active');
+    profileOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+});
+
 
   document.getElementById('closeProfile').addEventListener('click', closeCustomerProfile)
   profileOverlay.addEventListener('click', closeCustomerProfile)

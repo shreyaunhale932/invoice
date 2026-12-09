@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use App\Models\AdminSubscription;
 use App\Services\CashfreeSubscriptionService;
+use App\Models\SubscriptionInvoice;
 
 
 
@@ -88,10 +89,17 @@ class SuperAdminController extends Controller
         ));
     }
 
-    public function orders()
-    {
-        return view('SuperAdmin.orders');
-    }
+   public function orders()
+{
+    $invoices = SubscriptionInvoice::with([
+        'subscription.admin',
+        'payment'
+    ])
+    ->orderByDesc('issued_at')
+    ->get();
+
+    return view('SuperAdmin.orders', compact('invoices'));
+}
 
     // public function subscribers()
     // {
