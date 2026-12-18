@@ -810,6 +810,7 @@
                                                             <th>Gs Wt</th>
                                                             <th>Net Wt</th>
                                                             <th>Fn Wt</th>
+                                                           
                                                             <th>Metal Rate</th>
                                                             <th>Wastage Amt</th>
                                                             <th>Making</th>
@@ -4372,10 +4373,10 @@
                                     <input type="number" step="0.001" id="direct_net_weight"
                                         class="form-control bg-light" readonly>
                                 </div>
-                                <div class="col-xl-2 col-lg-2 col-md-3">
+                                <div class="col-xl-2 col-lg-2 col-md-3 d-none">
                                     <label class="form-label">Fine Wt (Gram)</label>
                                     <input type="number" step="0.001" id="direct_final_fn_weight"
-                                        class="form-control bg-light" readonly>
+                                        class="form-control bg-light" readonly >
                                 </div>
                                 <div class="col-xl-2 col-lg-2 col-md-3">
                                     <label class="form-label">Wastage %</label>

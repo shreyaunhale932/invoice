@@ -5,8 +5,8 @@
     @endphp
     <style>
         /* =========================
-           PRINT FIX – ADD ONLY
-           ========================= */
+                               PRINT FIX – ADD ONLY
+                               ========================= */
         .container,
         .container-fluid {
             max-width: none !important;
@@ -31,13 +31,13 @@
         }
 
         /* =====================================================
-           PRINT CSS – ULTRA COMPACT (ALL INVOICES)
-           ===================================================== */
+                               PRINT CSS – ULTRA COMPACT (ALL INVOICES)
+                               ===================================================== */
         @media print {
 
             /* -----------------------------
-               PAGE RESET
-               ----------------------------- */
+                                   PAGE RESET
+                                   ----------------------------- */
             html,
             body {
                 margin: 0 !important;
@@ -60,8 +60,8 @@
             }
 
             /* -----------------------------
-               CONTAINER / WRAPPER
-               ----------------------------- */
+                                   CONTAINER / WRAPPER
+                                   ----------------------------- */
             .container,
             .container-fluid,
             .invoice-one,
@@ -83,8 +83,8 @@
             }
 
             /* -----------------------------
-               HEADINGS
-               ----------------------------- */
+                                   HEADINGS
+                                   ----------------------------- */
             .add-details {
                 font-size: 9.5px !important;
             }
@@ -118,8 +118,8 @@
             }
 
             /* -----------------------------
-               HEADER COMPRESSION
-               ----------------------------- */
+                                   HEADER COMPRESSION
+                                   ----------------------------- */
             .invoice-header {
                 margin-bottom: 6px !important;
                 padding-bottom: 4px !important;
@@ -147,8 +147,8 @@
             }
 
             /* -----------------------------
-               CUSTOMER INFO
-               ----------------------------- */
+                                   CUSTOMER INFO
+                                   ----------------------------- */
             .patient-infos {
                 margin-bottom: 6px !important;
             }
@@ -168,8 +168,8 @@
             }
 
             /* -----------------------------
-               TABLE COMPRESSION
-               ----------------------------- */
+                                   TABLE COMPRESSION
+                                   ----------------------------- */
             table {
                 width: 100% !important;
                 table-layout: fixed !important;
@@ -211,8 +211,8 @@
             }
 
             /* -----------------------------
-               TOTALS / PAYMENT BLOCKS
-               ----------------------------- */
+                                   TOTALS / PAYMENT BLOCKS
+                                   ----------------------------- */
             .invoice-table-footer {
                 margin-top: 4px !important;
                 padding-top: 4px !important;
@@ -229,8 +229,8 @@
             }
 
             /* -----------------------------
-               QR + TERMS
-               ----------------------------- */
+                                   QR + TERMS
+                                   ----------------------------- */
             .qr img {
                 max-width: 70px !important;
             }
@@ -251,8 +251,8 @@
             }
 
             /* -----------------------------
-               FINAL MESSAGE
-               ----------------------------- */
+                                   FINAL MESSAGE
+                                   ----------------------------- */
             .thanks-msg {
                 font-size: 9px !important;
                 margin-top: 6px !important;
@@ -260,15 +260,15 @@
             }
 
             /* -----------------------------
-               HIDE ACTION BUTTONS
-               ----------------------------- */
+                                   HIDE ACTION BUTTONS
+                                   ----------------------------- */
             .file-link {
                 display: none !important;
             }
 
             /* -----------------------------
-               PRESERVE COLORS
-               ----------------------------- */
+                                   PRESERVE COLORS
+                                   ----------------------------- */
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -279,8 +279,8 @@
             }
 
             /* -----------------------------
-               PAGE SETUP
-               ----------------------------- */
+                                   PAGE SETUP
+                                   ----------------------------- */
             @page {
                 size: A4;
                 margin: 0;
@@ -351,7 +351,7 @@
                     /* =====================================================
                  | HEADER / COMPANY TEXT VALUES
                  ===================================================== */
-                    $invoiceTitle = $templateSettings['invoice_header.title']->label ?? 'Invoice';
+                    $invoiceTitle = $templateSettings['invoice_header.title']->label ?? 'Tax Invoice';
 
                     $companyName =
                         $templateSettings['text_elements.company_name']->value ??
@@ -421,7 +421,9 @@
                 {{-- ================= HEADER ================= --}}
                 @if ($invoiceTitleVisible)
                     <div class="invoice-title-centered" style="width: 100% !important; text-align: center !important;">
-                        <h4 style="margin: 0 !important; font-size: 24px !important; font-weight: bold !important; color: #6e46e5 !important; text-align: center !important;">{{ $invoiceTitle }}</h4>
+                        <h4
+                            style="margin: 0 !important; font-size: 24px !important; font-weight: bold !important; color: #6e46e5 !important; text-align: center !important;">
+                            {{ $invoiceTitle }}</h4>
                     </div>
                 @endif
                 <div class="invoice-header">
@@ -435,7 +437,9 @@
                                     <div class="gst-details">
 
                                         @if ($companyNameVisible)
-                                            <h6 style="font-size: 18px !important; font-weight: bold !important; margin-bottom: 4px !important; color: #333 !important;">{{ $companyName }}</h6>
+                                            <h6
+                                                style="font-size: 18px !important; font-weight: bold !important; margin-bottom: 4px !important; color: #333 !important;">
+                                                {{ $companyName }}</h6>
                                         @endif
 
                                         @if ($companyAddressVisible)
@@ -498,82 +502,111 @@
 
 
                 {{-- ================= CUSTOMER INFO ================= --}}
+
+                {{-- ================= CUSTOMER INFO ================= --}}
                 @if ($customerInfoVisible)
-
-                    <!-- <h5>{{ $sectionTitle }}</h5> -->
-
                     <div class="patient-infos">
                         <div class="row">
 
-                            {{-- CUSTOMER DETAILS --}}
-                            @if ($customerDetailsVisible)
-                                <div class="col-sm-3">
-                                    <div class="patient-detailed">
-                                        <div class="bill-add">
-                                            {{ $customerDetailsLabel }} :
-                                        </div>
+                            {{-- BILL TO --}}
+                            <div class="col-sm-4">
+                                <div class="patient-detailed">
+                                    <div class="bill-add">
+                                        Bill To:
+                                    </div>
 
-                                        <div class="customer-name">
-                                            {{ $customer->name }}
+                                    <div class="customer-name">
+                                        <strong>{{ $customer->name }}</strong>
 
-                                            @if ($gstinVisible && !empty($customer->gstin))
-                                                <p>
-                                                    <span>{{ $gstinLabel }} : {{ $customer->gstin }}</span>
-                                                </p>
-                                            @endif
-                                        </div>
+                                        @if (!empty($customer->address))
+                                            <p>{{ $customer->address }}</p>
+                                        @endif
+
+                                        <p>
+                                            {{ $customer->city }}
+                                            {{ $customer->state }}
+                                            {{ $customer->country }}
+                                            - {{ $customer->pincode }}
+                                        </p>
+
+                                        @if (!empty($customer->phone))
+                                            <p>Mobile: {{ $customer->phone }}</p>
+                                        @endif
+
+                                        @if ($gstinVisible && !empty($customer->gst_no))
+                                            <p>{{ $gstinLabel }}: {{ $customer->gst_no }}</p>
+                                        @endif
+
+                                        @if (!empty($customer->pan_no))
+                                            <p>PAN: {{ $customer->pan_no }}</p>
+                                        @endif
                                     </div>
                                 </div>
-                            @endif
+                            </div>
 
                             {{-- PAYMENT STATUS --}}
                             @if ($paymentStatusVisible)
-                                <div class="col-sm-3">
+                                <div class="col-sm-4">
                                     <div class="patient-detailed">
                                         <div class="bill-add">
-                                            {{ $paymentStatusLabel }} :
+                                            {{ $paymentStatusLabel }}:
                                         </div>
+
                                         <div class="payment-status">
-                                            <p>
-                                                <span class="badge bg-success-light" style="font-weight: bold; text-transform: uppercase;">{{ $invoice->status ?? 'Pending' }}</span>
-                                            </p>
+                                            <span class="badge bg-success-light"
+                                                style="font-weight: bold; text-transform: uppercase;">
+                                                {{ $invoice->status ?? 'Pending' }}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
                             @endif
 
-                            {{-- BILLING ADDRESS --}}
-                            @if ($billingVisible)
-                                <div class="col-sm-3">
-                                    <div class="patient-detailed">
-                                        <div class="bill-add">
-                                            {{ $billingAddressLabel }} :
-                                        </div>
-                                        <div class="add-details">
-                                            {{ $customer->address }}
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
+                            {{-- BILL FROM --}}
 
-                            {{-- SHIPPING ADDRESS --}}
-                            @if ($shippingVisible)
-                                <div class="col-sm-3">
-                                    <div class="patient-detailed">
-                                        <div class="bill-add">
-                                            {{ $shippingAddressLabel }} :
-                                        </div>
-                                        <div class="add-details">
-                                            {{ $invoice->shipping_address ?: $customer->address }}
-                                        </div>
+                            {{-- BILL FROM --}}
+                            <div class="col-sm-4">
+                                <div class="patient-detailed">
+                                    <div class="bill-add">
+                                        Bill From:
+                                    </div>
+
+                                    <div class="customer-name">
+                                      
+@php 
+                                       dd($business->only([
+    'contact_number',
+    'email',
+    'gstin',
+    'pan'
+]));
+@endphp
+
+                                        @if (!empty($business->contact_number))
+                                            <p>Mobile: {{ $business->contact_number }}</p>
+                                        @endif
+
+                                        @if (!empty($business->email))
+                                            <p>Email: {{ $business->email }}</p>
+                                        @endif
+
+                                        @if (!empty($business->gstin))
+                                            <p>GSTIN: {{ $business->gstin }}</p>
+                                        @endif
+
+                                        @if (!empty($business->pan))
+                                            <p>PAN: {{ $business->pan }}</p>
+                                        @endif
                                     </div>
                                 </div>
-                            @endif
+                            </div>
+
+
 
                         </div>
                     </div>
-
                 @endif
+
 
 
                 @php
@@ -676,10 +709,12 @@
                         $totalGrossWt += $item->gross_weight;
                         $totalNetWt += $item->net_weight;
 
-                        $goldAmt = (($item->gold_amount > 0) ? $item->gold_amount : ($item->net_weight * $item->metal_rate)) + ($item->wastage_amount ?? 0);
+                        $goldAmt =
+                            ($item->gold_amount > 0 ? $item->gold_amount : $item->net_weight * $item->metal_rate) +
+                            ($item->wastage_amount ?? 0);
                         $totalGoldAmount += $goldAmt;
 
-                        $totalStoneWt += ($item->gross_weight - $item->net_weight);
+                        $totalStoneWt += $item->gross_weight - $item->net_weight;
 
                         if ($item->diamonds && $item->diamonds->count() > 0) {
                             foreach ($item->diamonds as $diamond) {
@@ -712,7 +747,8 @@
                                         <th rowspan="2" style="vertical-align: middle; text-align: center;">SL No.</th>
                                     @endif
                                     @if ($columnVisibility['item'])
-                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Item Desc</th>
+                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Item Desc
+                                        </th>
                                     @endif
                                     @if ($columnVisibility['qty'])
                                         <th rowspan="2" style="vertical-align: middle; text-align: center;">Pcs</th>
@@ -724,19 +760,24 @@
                                         <th rowspan="2" style="vertical-align: middle; text-align: center;">Purity</th>
                                     @endif
                                     @if ($columnVisibility['gross_wt'])
-                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Gr. wt. (Gm.)</th>
+                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Gr. wt. (Gm.)
+                                        </th>
                                     @endif
                                     @if ($columnVisibility['net_wt'])
-                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Net. wt. (Gm.)</th>
+                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Net. wt.
+                                            (Gm.)</th>
                                     @endif
                                     @if ($columnVisibility['wastage'])
-                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Wastage (Gm)</th>
+                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Wastage (Gm)
+                                        </th>
                                     @endif
                                     @if ($columnVisibility['metal_rate'])
-                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Gold Rate (Gm)</th>
+                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Gold Rate
+                                            (Gm)</th>
                                     @endif
                                     @if ($columnVisibility['gross_wt'] || $columnVisibility['net_wt'])
-                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Stone/Oth. wt. (Gm)</th>
+                                        <th rowspan="2" style="vertical-align: middle; text-align: center;">Stone/Oth.
+                                            wt. (Gm)</th>
                                     @endif
                                     @if ($columnVisibility['diamond_amount'] || $columnVisibility['stone_amount'] || $columnVisibility['packet_amount'])
                                         <th colspan="3" style="text-align: center;">Diamond/Stone</th>
@@ -745,7 +786,9 @@
                                         <th rowspan="2" style="vertical-align: middle; text-align: center;">Making</th>
                                     @endif
                                     @if ($columnVisibility['amount'])
-                                        <th rowspan="2" style="vertical-align: middle; text-align: center; text-align: right;">Amount</th>
+                                        <th rowspan="2"
+                                            style="vertical-align: middle; text-align: center; text-align: right;">Amount
+                                        </th>
                                     @endif
                                 </tr>
                                 @if ($columnVisibility['diamond_amount'] || $columnVisibility['stone_amount'] || $columnVisibility['packet_amount'])
@@ -771,14 +814,19 @@
                                             <td style="text-align: center;">{{ $item->quantity }}</td>
                                         @endif
                                         @if ($columnVisibility['hsn_code'])
-                                            <td style="text-align: center;">{{ $item->hsn_code }}</td>
+                                            <td style="text-align: center;">
+                                                {{ $item->product?->hsn_code ?? $item->hsn_code }}</td>
                                         @endif
                                         @if ($columnVisibility['purity'])
                                             <td style="text-align: center;">
                                                 @php
                                                     $purityValue = '';
                                                     if ($item->product && $item->product->metalRate) {
-                                                        $purityValue = ($item->product->metalRate->karat ?? '') . ($item->product->metalRate->purity_type == 'karat' ? 'KT' : '%');
+                                                        $purityValue =
+                                                            ($item->product->metalRate->karat ?? '') .
+                                                            ($item->product->metalRate->purity_type == 'karat'
+                                                                ? 'KT'
+                                                                : '%');
                                                     } else {
                                                         $purityValue = $item->purity;
                                                     }
@@ -793,13 +841,15 @@
                                             <td style="text-align: right;">{{ number_format($item->net_weight, 3) }}</td>
                                         @endif
                                         @if ($columnVisibility['wastage'])
-                                            <td style="text-align: right;">{{ number_format($item->wastage_amount ?? 0, 3) }}</td>
+                                            <td style="text-align: right;">
+                                                {{ number_format($item->wastage_amount ?? 0, 3) }}</td>
                                         @endif
                                         @if ($columnVisibility['metal_rate'])
                                             <td style="text-align: right;">{{ number_format($item->metal_rate, 2) }}</td>
                                         @endif
                                         @if ($columnVisibility['gross_wt'] || $columnVisibility['net_wt'])
-                                            <td style="text-align: right;">{{ number_format($item->gross_weight - $item->net_weight, 3) }}</td>
+                                            <td style="text-align: right;">
+                                                {{ number_format($item->gross_weight - $item->net_weight, 3) }}</td>
                                         @endif
                                         @if ($columnVisibility['diamond_amount'] || $columnVisibility['stone_amount'] || $columnVisibility['packet_amount'])
                                             <td></td>
@@ -812,7 +862,11 @@
                                         @if ($columnVisibility['amount'])
                                             <td style="text-align: right;">
                                                 @php
-                                                    $goldAmt = (($item->gold_amount > 0) ? $item->gold_amount : ($item->net_weight * $item->metal_rate)) + ($item->wastage_amount ?? 0);
+                                                    $goldAmt =
+                                                        ($item->gold_amount > 0
+                                                            ? $item->gold_amount
+                                                            : $item->net_weight * $item->metal_rate) +
+                                                        ($item->wastage_amount ?? 0);
                                                 @endphp
                                                 {{ number_format($goldAmt, 2) }}
                                             </td>
@@ -827,7 +881,9 @@
                                                     <td></td>
                                                 @endif
                                                 @if ($columnVisibility['item'])
-                                                    <td style="padding-left: 20px;">Dia: {{ $diamond->clarity }}/{{ $diamond->color }} {{ $diamond->cut }}</td>
+                                                    <td style="padding-left: 20px;">Dia:
+                                                        {{ $diamond->clarity }}/{{ $diamond->color }} {{ $diamond->cut }}
+                                                    </td>
                                                 @endif
                                                 @if ($columnVisibility['qty'])
                                                     <td></td>
@@ -855,14 +911,17 @@
                                                 @endif
                                                 @if ($columnVisibility['diamond_amount'] || $columnVisibility['stone_amount'] || $columnVisibility['packet_amount'])
                                                     <td style="text-align: center;">{{ $diamond->pieces }}</td>
-                                                    <td style="text-align: right;">{{ number_format($diamond->diamond_weight, 3) }}</td>
-                                                    <td style="text-align: right;">{{ number_format($diamond->price_per_carat, 2) }}</td>
+                                                    <td style="text-align: right;">
+                                                        {{ number_format($diamond->diamond_weight, 3) }}</td>
+                                                    <td style="text-align: right;">
+                                                        {{ number_format($diamond->price_per_carat, 2) }}</td>
                                                 @endif
                                                 @if ($columnVisibility['making'])
                                                     <td></td>
                                                 @endif
                                                 @if ($columnVisibility['amount'])
-                                                    <td style="text-align: right;">{{ number_format($diamond->diamond_final_price, 2) }}</td>
+                                                    <td style="text-align: right;">
+                                                        {{ number_format($diamond->diamond_final_price, 2) }}</td>
                                                 @endif
                                             </tr>
                                         @endforeach
@@ -904,14 +963,17 @@
                                                 @endif
                                                 @if ($columnVisibility['diamond_amount'] || $columnVisibility['stone_amount'] || $columnVisibility['packet_amount'])
                                                     <td style="text-align: center;">{{ $stone->pieces }}</td>
-                                                    <td style="text-align: right;">{{ number_format($stone->stone_weight, 3) }}</td>
-                                                    <td style="text-align: right;">{{ number_format($stone->stone_price, 2) }}</td>
+                                                    <td style="text-align: right;">
+                                                        {{ number_format($stone->stone_weight, 3) }}</td>
+                                                    <td style="text-align: right;">
+                                                        {{ number_format($stone->stone_price, 2) }}</td>
                                                 @endif
                                                 @if ($columnVisibility['making'])
                                                     <td></td>
                                                 @endif
                                                 @if ($columnVisibility['amount'])
-                                                    <td style="text-align: right;">{{ number_format($stone->stone_final_price, 2) }}</td>
+                                                    <td style="text-align: right;">
+                                                        {{ number_format($stone->stone_final_price, 2) }}</td>
                                                 @endif
                                             </tr>
                                         @endforeach
@@ -925,7 +987,8 @@
                                                     <td></td>
                                                 @endif
                                                 @if ($columnVisibility['item'])
-                                                    <td style="padding-left: 20px;">{{ $packet->stone ?: 'Pkt' }} [ {{ $packet->packet_no }} ]</td>
+                                                    <td style="padding-left: 20px;">{{ $packet->stone ?: 'Pkt' }} [
+                                                        {{ $packet->packet_no }} ]</td>
                                                 @endif
                                                 @if ($columnVisibility['qty'])
                                                     <td></td>
@@ -953,14 +1016,17 @@
                                                 @endif
                                                 @if ($columnVisibility['diamond_amount'] || $columnVisibility['stone_amount'] || $columnVisibility['packet_amount'])
                                                     <td style="text-align: center;">{{ $packet->pcs ?: '' }}</td>
-                                                    <td style="text-align: right;">{{ number_format($packet->weight, 3) }}</td>
-                                                    <td style="text-align: right;">{{ number_format($packet->rate, 2) }}</td>
+                                                    <td style="text-align: right;">{{ number_format($packet->weight, 3) }}
+                                                    </td>
+                                                    <td style="text-align: right;">{{ number_format($packet->rate, 2) }}
+                                                    </td>
                                                 @endif
                                                 @if ($columnVisibility['making'])
                                                     <td></td>
                                                 @endif
                                                 @if ($columnVisibility['amount'])
-                                                    <td style="text-align: right;">{{ number_format($packet->amount, 2) }}</td>
+                                                    <td style="text-align: right;">{{ number_format($packet->amount, 2) }}
+                                                    </td>
                                                 @endif
                                             </tr>
                                         @endforeach
@@ -1005,10 +1071,12 @@
                                                 <td></td>
                                             @endif
                                             @if ($columnVisibility['making'])
-                                                <td style="text-align: right;">{{ number_format($item->making_price, 2) }}</td>
+                                                <td style="text-align: right;">{{ number_format($item->making_price, 2) }}
+                                                </td>
                                             @endif
                                             @if ($columnVisibility['amount'])
-                                                <td style="text-align: right;">{{ number_format($item->making_final_amount, 2) }}</td>
+                                                <td style="text-align: right;">
+                                                    {{ number_format($item->making_final_amount, 2) }}</td>
                                             @endif
                                         </tr>
                                     @endif
@@ -1055,7 +1123,8 @@
                                                 <td></td>
                                             @endif
                                             @if ($columnVisibility['amount'])
-                                                <td style="text-align: right;">{{ number_format($item->other_charges, 2) }}</td>
+                                                <td style="text-align: right;">
+                                                    {{ number_format($item->other_charges, 2) }}</td>
                                             @endif
                                         </tr>
                                     @endif
@@ -1089,7 +1158,8 @@
                                         <td></td>
                                     @endif
                                     @if ($columnVisibility['metal_rate'])
-                                        <td class="text-end" style="text-align: right;">₹{{ number_format($totalGoldAmount, 2) }}</td>
+                                        <td class="text-end" style="text-align: right;">
+                                            ₹{{ number_format($totalGoldAmount, 2) }}</td>
                                     @endif
                                     @if ($columnVisibility['gross_wt'] || $columnVisibility['net_wt'])
                                         <td style="text-align: right;">{{ number_format($totalStoneWt, 3) }}</td>
@@ -1100,10 +1170,12 @@
                                         <td></td>
                                     @endif
                                     @if ($columnVisibility['making'])
-                                        <td class="text-end" style="text-align: right;">{{ number_format($totalMaking, 2) }}</td>
+                                        <td class="text-end" style="text-align: right;">
+                                            {{ number_format($totalMaking, 2) }}</td>
                                     @endif
                                     @if ($columnVisibility['amount'])
-                                        <td class="text-end" style="text-align: right;">₹{{ number_format($totalAmount, 2) }}</td>
+                                        <td class="text-end" style="text-align: right;">
+                                            ₹{{ number_format($totalAmount, 2) }}</td>
                                     @endif
                                 </tr>
                             </tfoot>
@@ -1277,13 +1349,14 @@
 
                     $totalReceived = $cash + $online + $bank + $card + $totalExchangeAmt;
 
-                    $balanceAmount = $invoice->amount_left ?? ($finalAmount - $totalReceived - $advSettled + $udharSettled);
+                    $balanceAmount =
+                        $invoice->amount_left ?? $finalAmount - $totalReceived - $advSettled + $udharSettled;
 
                     /* ===============================
                  | INVOICE STATUS
                  =============================== */
-                $balanceAmount = (int)round($balanceAmount);
-                //  dd($balanceAmount );
+                    $balanceAmount = (int) round($balanceAmount);
+                    //  dd($balanceAmount );
                     if ($balanceAmount <= 0) {
                         $status = 'paid';
                     } elseif ($totalReceived > 0) {
@@ -1329,7 +1402,8 @@
 
                     $termsValue =
                         $templateSettings['text_elements.terms_value']->value ??
-                        ($templateSettings['text_elements.terms_value']->default_value ?? "Goods once sold cannot be taken back or exchanged.\nManufacturer warranty applies as per company policy.");
+                        ($templateSettings['text_elements.terms_value']->default_value ??
+                            "Goods once sold cannot be taken back or exchanged.\nManufacturer warranty applies as per company policy.");
 
                     $termsVisible = $templateSettings['text_elements.terms_label']->is_visible ?? true;
                 @endphp
@@ -1346,9 +1420,10 @@
                         ($discountVisible && $discountAmount > 0) ||
                         $roundOffVisible)
                     <div class="invoice-table-footer">
-                        <div class="table-footer-left notes" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;">
+                        <div class="table-footer-left notes"
+                            style="display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;">
                             {{-- @if ($status === 'paid')
-                                @if($paidLogoVisible)
+                                @if ($paidLogoVisible)
                                     <div class="mb-3">
                                         <img src="{{ asset($paidLogo) }}" alt="Paid" style="max-height: 85px;">
                                     </div>
@@ -1362,7 +1437,8 @@
                             {{-- TERMS AND CONDITIONS BELOW PAID LOGO --}}
                             @if ($termsVisible)
                                 <div class="terms-condition mt-3" style="max-width: 450px; text-align: left;">
-                                    <span style="font-weight: bold; font-size: 11px; display: block; margin-bottom: 5px;">{{ $termsLabel }}</span>
+                                    <span
+                                        style="font-weight: bold; font-size: 11px; display: block; margin-bottom: 5px;">{{ $termsLabel }}</span>
                                     @php
                                         $rawTerms = preg_split('/(?=\d+\.)|\R/', $termsValue);
                                         $termsList = [];
@@ -1395,44 +1471,57 @@
                                         </tr>
                                     @endif
 
-                                     @php
+                                    @php
                                         $diamondDiscount = $invoice->diamond_discount_amount ?? 0;
-                                        $totalSaved = $makingDiscount + $wastageDiscount + $diamondDiscount + $discountAmount;
+                                        $totalSaved =
+                                            $makingDiscount + $wastageDiscount + $diamondDiscount + $discountAmount;
                                     @endphp
                                     @if ($totalSaved > 0)
                                         @if ($makingDiscount > 0)
                                             <tr style="font-size: 0.85em; color: #555;">
-                                                <td style="padding-left: 20px; border-top: none;">Making Discount({{ $makingDiscountPercent }}%)</td>
-                                                <td style="border-top: none;">₹{{ number_format($makingDiscount, 2) }}</td>
+                                                <td style="padding-left: 20px; border-top: none;">Making
+                                                    Discount({{ $makingDiscountPercent }}%)</td>
+                                                <td style="border-top: none;">₹{{ number_format($makingDiscount, 2) }}
+                                                </td>
                                             </tr>
                                         @endif
                                         @if ($wastageDiscount > 0)
                                             <tr style="font-size: 0.85em; color: #555;">
-                                                <td style="padding-left: 20px; border-top: none;">Wastage Discount({{ $wastageDiscountPercent }}%)</td>
-                                                <td style="border-top: none;">₹{{ number_format($wastageDiscount, 2) }}</td>
+                                                <td style="padding-left: 20px; border-top: none;">Wastage
+                                                    Discount({{ $wastageDiscountPercent }}%)</td>
+                                                <td style="border-top: none;">₹{{ number_format($wastageDiscount, 2) }}
+                                                </td>
                                             </tr>
                                         @endif
                                         @if ($diamondDiscount > 0)
                                             <tr style="font-size: 0.85em; color: #555;">
-                                                <td style="padding-left: 20px; border-top: none;">Diamond Discount ({{$diamondDiscountPercent}}%)</td>
-                                                <td style="border-top: none;">₹{{ number_format($diamondDiscount, 2) }}</td>
+                                                <td style="padding-left: 20px; border-top: none;">Diamond Discount
+                                                    ({{ $diamondDiscountPercent }}%)</td>
+                                                <td style="border-top: none;">₹{{ number_format($diamondDiscount, 2) }}
+                                                </td>
                                             </tr>
                                         @endif
                                         @if ($discountAmount > 0)
                                             <tr style="font-size: 0.85em; color: #555;">
-                                                <td style="padding-left: 20px; border-top: none;">Final Discount ({{ $discountPercent }}%)</td>
-                                                <td style="border-top: none;">₹{{ number_format($discountAmount, 2) }}</td>
+                                                <td style="padding-left: 20px; border-top: none;">Final Discount
+                                                    ({{ $discountPercent }}%)</td>
+                                                <td style="border-top: none;">₹{{ number_format($discountAmount, 2) }}
+                                                </td>
                                             </tr>
                                         @endif
                                         <tr style="border-top: 1px dashed #28a745;">
                                             <td style="border-top: 1px dashed #28a745;">
-                                                <span style="font-size: 0.85em; padding: 3px 6px; background-color: #28a745; color: white; border-radius: 4px; display: inline-block; font-weight: bold;">You Save</span>
+                                                <span
+                                                    style="font-size: 0.85em; padding: 3px 6px; background-color: #28a745; color: white; border-radius: 4px; display: inline-block; font-weight: bold;">You
+                                                    Save</span>
                                             </td>
-                                            <td class="text-success" style="font-weight: bold; border-top: 1px dashed #28a745;">₹{{ number_format($totalSaved, 2) }}</td>
+                                            <td class="text-success"
+                                                style="font-weight: bold; border-top: 1px dashed #28a745;">
+                                                ₹{{ number_format($totalSaved, 2) }}</td>
                                         </tr>
                                     @endif
 
-                                       @if ($discountVisible && $discountAmount > 0)
+                                    @if ($discountVisible && $discountAmount > 0)
                                         <tr>
                                             <td>{{ $discountLabel }} ({{ $discountPercent }}%)</td>
                                             <td>₹{{ number_format($discountAmount, 2) }}</td>
@@ -1471,137 +1560,157 @@
                                         </tr>
                                     @endif
 
-                                      @if ($totalVisible)
-                                       <tr class="total-tr">
-                                        <td><strong>{{ $totalLabel }}</strong></td>
-                                        <td><strong>₹{{ number_format($finalAmount, 2) }}</strong></td>
+                                    @if ($totalVisible)
+                                        <tr class="total-tr">
+                                            <td><strong>{{ $totalLabel }}</strong></td>
+                                            <td><strong>₹{{ number_format($finalAmount, 2) }}</strong></td>
                                         </tr>
-                                     @endif
+                                    @endif
 
-                                       {{-- ===============================
+                                    {{-- ===============================
  | AMOUNT RECEIVED
  =============================== --}}
-                @php
-                    /* ===============================
+                                    @php
+                                        /* ===============================
   | LABELS
   =============================== */
-                    $cashReceivedLabel =
-                        $templateSettings['invoice_footer.cash_received_label']->label ?? 'Cash Received';
-                    $onlineReceivedLabel =
-                        $templateSettings['invoice_footer.online_received_label']->label ?? 'Online Received';
-                    $bankReceivedLabel =
-                        $templateSettings['invoice_footer.bank_received_label']->label ?? 'Bank Received';
-                    $cardReceivedLabel =
-                        $templateSettings['invoice_footer.card_received_label']->label ?? 'Card Received';
-                    $totalReceivedLabel =
-                        $templateSettings['invoice_footer.total_received_label']->label ?? 'Total Received';
-                    $balanceDueLabel = $templateSettings['invoice_footer.balance_due_label']->label ?? 'Balance Due';
+                                        $cashReceivedLabel =
+                                            $templateSettings['invoice_footer.cash_received_label']->label ??
+                                            'Cash Received';
+                                        $onlineReceivedLabel =
+                                            $templateSettings['invoice_footer.online_received_label']->label ??
+                                            'Online Received';
+                                        $bankReceivedLabel =
+                                            $templateSettings['invoice_footer.bank_received_label']->label ??
+                                            'Bank Received';
+                                        $cardReceivedLabel =
+                                            $templateSettings['invoice_footer.card_received_label']->label ??
+                                            'Card Received';
+                                        $totalReceivedLabel =
+                                            $templateSettings['invoice_footer.total_received_label']->label ??
+                                            'Total Received';
+                                        $balanceDueLabel =
+                                            $templateSettings['invoice_footer.balance_due_label']->label ??
+                                            'Balance Due';
 
-                    $advSettledLabel =
-                        $templateSettings['invoice_footer.adv_settled_label']->label ?? 'Advance Settled';
-                    $udharSettledLabel =
-                        $templateSettings['invoice_footer.udhar_settled_label']->label ?? 'Udhar Settled';
+                                        $advSettledLabel =
+                                            $templateSettings['invoice_footer.adv_settled_label']->label ??
+                                            'Advance Settled';
+                                        $udharSettledLabel =
+                                            $templateSettings['invoice_footer.udhar_settled_label']->label ??
+                                            'Udhar Settled';
 
-                    /* ===============================
+                                        /* ===============================
   | VISIBILITY FLAGS
   =============================== */
-                    $cashVisible = $templateSettings['invoice_footer.cash_received_label']->is_visible ?? true;
-                    $onlineVisible = $templateSettings['invoice_footer.online_received_label']->is_visible ?? true;
-                    $bankVisible = $templateSettings['invoice_footer.bank_received_label']->is_visible ?? true;
-                    $cardVisible = $templateSettings['invoice_footer.card_received_label']->is_visible ?? true;
-                    $totalReceivedVisible =
-                        $templateSettings['invoice_footer.total_received_label']->is_visible ?? true;
-                    $balanceDueVisible = $templateSettings['invoice_footer.balance_due_label']->is_visible ?? true;
+                                        $cashVisible =
+                                            $templateSettings['invoice_footer.cash_received_label']->is_visible ?? true;
+                                        $onlineVisible =
+                                            $templateSettings['invoice_footer.online_received_label']->is_visible ??
+                                            true;
+                                        $bankVisible =
+                                            $templateSettings['invoice_footer.bank_received_label']->is_visible ?? true;
+                                        $cardVisible =
+                                            $templateSettings['invoice_footer.card_received_label']->is_visible ?? true;
+                                        $totalReceivedVisible =
+                                            $templateSettings['invoice_footer.total_received_label']->is_visible ??
+                                            true;
+                                        $balanceDueVisible =
+                                            $templateSettings['invoice_footer.balance_due_label']->is_visible ?? true;
 
-                    $advSettledVisible = $templateSettings['invoice_footer.adv_settled_label']->is_visible ?? true;
-                    $udharSettledVisible = $templateSettings['invoice_footer.udhar_settled_label']->is_visible ?? true;
+                                        $advSettledVisible =
+                                            $templateSettings['invoice_footer.adv_settled_label']->is_visible ?? true;
+                                        $udharSettledVisible =
+                                            $templateSettings['invoice_footer.udhar_settled_label']->is_visible ?? true;
 
-                    /* ===============================
+                                        /* ===============================
    | SETTLEMENT CALCULATIONS
    =============================== */
-                    $advSettled = $invoice->paymentTransactions->where('transaction_type', 'refund')->sum('amount');
-                    $udharSettled = $invoice->paymentTransactions
-                        ->where('transaction_type', 'udhaar_return')
-                        ->sum('amount');
-                @endphp
+                                        $advSettled = $invoice->paymentTransactions
+                                            ->where('transaction_type', 'refund')
+                                            ->sum('amount');
+                                        $udharSettled = $invoice->paymentTransactions
+                                            ->where('transaction_type', 'udhaar_return')
+                                            ->sum('amount');
+                                    @endphp
 
-                @if (
-                    ($cashVisible && $cash > 0) ||
-                        ($onlineVisible && $online > 0) ||
-                        ($bankVisible && $bank > 0) ||
-                        ($cardVisible && $card > 0) ||
-                        $totalReceivedVisible ||
-                        $balanceDueVisible)
-                          @if ($totalExchangeAmt > 0)
-                                        <tr>
-                                            <td>Exchange Amount</td>
-                                            <td>₹{{ number_format($totalExchangeAmt, 2) }}</td>
-                                        </tr>
+                                    @if (
+                                        ($cashVisible && $cash > 0) ||
+                                            ($onlineVisible && $online > 0) ||
+                                            ($bankVisible && $bank > 0) ||
+                                            ($cardVisible && $card > 0) ||
+                                            $totalReceivedVisible ||
+                                            $balanceDueVisible)
+                                        @if ($totalExchangeAmt > 0)
+                                            <tr>
+                                                <td>Exchange Amount</td>
+                                                <td>₹{{ number_format($totalExchangeAmt, 2) }}</td>
+                                            </tr>
+                                        @endif
+                                        @if ($advSettledVisible && $advSettled > 0)
+                                            <tr>
+                                                <td>{{ $advSettledLabel }}</td>
+                                                <td>₹{{ number_format($advSettled, 2) }}</td>
+                                            </tr>
+                                        @endif
+
+                                        @if ($udharSettledVisible && $udharSettled > 0)
+                                            <tr>
+                                                <td>{{ $udharSettledLabel }}</td>
+                                                <td>₹{{ number_format($udharSettled, 2) }}</td>
+                                            </tr>
+                                        @endif
+
+                                        @if ($cashVisible && $cash > 0)
+                                            <tr>
+                                                <td>{{ $cashReceivedLabel }}</td>
+                                                <td>₹{{ number_format($cash, 2) }}</td>
+                                            </tr>
+                                        @endif
+
+                                        @if ($onlineVisible && $online > 0)
+                                            <tr>
+                                                <td>{{ $onlineReceivedLabel }}</td>
+                                                <td>₹{{ number_format($online, 2) }}</td>
+                                            </tr>
+                                        @endif
+
+                                        @if ($bankVisible && $bank > 0)
+                                            <tr>
+                                                <td>{{ $bankReceivedLabel }}</td>
+                                                <td>₹{{ number_format($bank, 2) }}</td>
+                                            </tr>
+                                        @endif
+
+                                        @if ($cardVisible && $card > 0)
+                                            <tr>
+                                                <td>{{ $cardReceivedLabel }}</td>
+                                                <td>₹{{ number_format($card, 2) }}</td>
+                                            </tr>
+                                        @endif
+
+                                        @if ($totalReceivedVisible)
+                                            <tr>
+                                                <td><strong>{{ $totalReceivedLabel }}</strong></td>
+                                                <td><strong>₹{{ number_format($totalReceived, 2) }}</strong></td>
+                                            </tr>
+                                        @endif
+
+
+
+                                        @if ($balanceDueVisible)
+                                            <tr>
+                                                <td>
+                                                    <strong>
+                                                        {{ $balanceAmount > 0 ? $balanceDueLabel : 'Change Return' }}
+                                                    </strong>
+                                                </td>
+                                                <td>
+                                                    <strong>₹{{ number_format(abs($balanceAmount), 2) }}</strong>
+                                                </td>
+                                            </tr>
+                                        @endif
                                     @endif
-                                    @if ($advSettledVisible && $advSettled > 0)
-                                        <tr>
-                                            <td>{{ $advSettledLabel }}</td>
-                                            <td>₹{{ number_format($advSettled, 2) }}</td>
-                                        </tr>
-                                    @endif
-
-                                    @if ($udharSettledVisible && $udharSettled > 0)
-                                        <tr>
-                                            <td>{{ $udharSettledLabel }}</td>
-                                            <td>₹{{ number_format($udharSettled, 2) }}</td>
-                                        </tr>
-                                    @endif
-
-                                    @if ($cashVisible && $cash > 0)
-                                        <tr>
-                                            <td>{{ $cashReceivedLabel }}</td>
-                                            <td>₹{{ number_format($cash, 2) }}</td>
-                                        </tr>
-                                    @endif
-
-                                    @if ($onlineVisible && $online > 0)
-                                        <tr>
-                                            <td>{{ $onlineReceivedLabel }}</td>
-                                            <td>₹{{ number_format($online, 2) }}</td>
-                                        </tr>
-                                    @endif
-
-                                    @if ($bankVisible && $bank > 0)
-                                        <tr>
-                                            <td>{{ $bankReceivedLabel }}</td>
-                                            <td>₹{{ number_format($bank, 2) }}</td>
-                                        </tr>
-                                    @endif
-
-                                    @if ($cardVisible && $card > 0)
-                                        <tr>
-                                            <td>{{ $cardReceivedLabel }}</td>
-                                            <td>₹{{ number_format($card, 2) }}</td>
-                                        </tr>
-                                    @endif
-
-                                    @if ($totalReceivedVisible)
-                                        <tr>
-                                            <td><strong>{{ $totalReceivedLabel }}</strong></td>
-                                            <td><strong>₹{{ number_format($totalReceived, 2) }}</strong></td>
-                                        </tr>
-                                    @endif
-
-
-
-                                    @if ($balanceDueVisible)
-                                        <tr>
-                                            <td>
-                                                <strong>
-                                                    {{ $balanceAmount > 0 ? $balanceDueLabel : 'Change Return' }}
-                                                </strong>
-                                            </td>
-                                            <td>
-                                                <strong>₹{{ number_format(abs($balanceAmount), 2) }}</strong>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                @endif
 
                                 </tbody>
                             </table>
@@ -1610,7 +1719,7 @@
                 @endif
 
 
-        
+
                 <div class="total-amountdetails">
                     <p><strong>Total amount ( in words): </strong><span>
                             {{ NumberHelper::convertToWords((int) round(abs($finalAmount))) }}.</span></p>
@@ -1643,7 +1752,8 @@
 
                     $termsValue =
                         $templateSettings['text_elements.terms_value']->value ??
-                        ($templateSettings['text_elements.terms_value']->default_value ?? "Goods once sold cannot be taken back or exchanged.\nManufacturer warranty applies as per company policy.");
+                        ($templateSettings['text_elements.terms_value']->default_value ??
+                            "Goods once sold cannot be taken back or exchanged.\nManufacturer warranty applies as per company policy.");
 
                     /* ===============================
  | VISIBILITY
@@ -1658,7 +1768,8 @@
                 @endphp
 
                 <div class="bank-details" style="margin-top: 15px; margin-bottom: 10px; width: 100%;">
-                    <div class="row align-items-end" style="display: flex !important; flex-direction: row !important; justify-content: space-between !important; align-items: flex-end !important; width: 100% !important; margin: 0 !important;">
+                    <div class="row align-items-end"
+                        style="display: flex !important; flex-direction: row !important; justify-content: space-between !important; align-items: flex-end !important; width: 100% !important; margin: 0 !important;">
                         {{-- CUSTOMER SIGNATURE (LEFT SIDE) --}}
                         <div style="width: 50% !important; float: left !important; text-align: left !important;">
                             <div class="customer-signature-box" style="padding-left: 20px;">
@@ -1671,10 +1782,15 @@
                         {{-- AUTHORIZED SIGNATURE (RIGHT SIDE) --}}
                         @if ($signatureVisible)
                             <div style="width: 50% !important; float: right !important; text-align: right !important;">
-                                <div class="signature-box" style="display: inline-block; text-align: right; padding-right: 20px;">
-                                    <img src="{{ asset($signatureImage) }}" alt="Signature" style="max-width: 130px; max-height: 50px;">
-                                    <div style="border-top: 1px solid #ccc; width: 180px; margin-top: 5px; margin-bottom: 5px; margin-left: auto;"></div>
-                                    <div class="signature-label" style="font-weight: bold; font-size: 11px; color: #555;">{{ $signatureLabel }}</div>
+                                <div class="signature-box"
+                                    style="display: inline-block; text-align: right; padding-right: 20px;">
+                                    <img src="{{ asset($signatureImage) }}" alt="Signature"
+                                        style="max-width: 130px; max-height: 50px;">
+                                    <div
+                                        style="border-top: 1px solid #ccc; width: 180px; margin-top: 5px; margin-bottom: 5px; margin-left: auto;">
+                                    </div>
+                                    <div class="signature-label" style="font-weight: bold; font-size: 11px; color: #555;">
+                                        {{ $signatureLabel }}</div>
                                 </div>
                             </div>
                         @endif
@@ -1725,7 +1841,7 @@
                 </div>
                 <div class="text-center mt-1">
                     <small style="font-size: 10px;">This is an electronically generated document, no signature is required.
-Powered by Sirsonite.com</small>
+                        Powered by Sirsonite.com</small>
                 </div>
             </div>
         </div>
@@ -1753,18 +1869,18 @@ Powered by Sirsonite.com</small>
             // window.location.reload(); // ensure JS & layout restored properly
         }
 
-        @if(request()->has('auto_print'))
-        window.addEventListener('load', function() {
-            setTimeout(function() {
-                window.print();
-            }, 500);
-        });
+        @if (request()->has('auto_print'))
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    window.print();
+                }, 500);
+            });
 
-        window.addEventListener('afterprint', function() {
-            if (window.parent) {
-                window.parent.postMessage('print_completed', '*');
-            }
-        });
+            window.addEventListener('afterprint', function() {
+                if (window.parent) {
+                    window.parent.postMessage('print_completed', '*');
+                }
+            });
         @endif
     </script>
 
