@@ -570,20 +570,13 @@
                                     <div class="bill-add">
                                         Bill From:
                                     </div>
-
+                                    
                                     <div class="customer-name">
                                       
-@php 
-                                       dd($business->only([
-    'contact_number',
-    'email',
-    'gstin',
-    'pan'
-]));
-@endphp
 
-                                        @if (!empty($business->contact_number))
-                                            <p>Mobile: {{ $business->contact_number }}</p>
+
+                                        @if (!empty($business->phone))
+                                            <p>Mobile: {{ $business->phone }}</p>
                                         @endif
 
                                         @if (!empty($business->email))

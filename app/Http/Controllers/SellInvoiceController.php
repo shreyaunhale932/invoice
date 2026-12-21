@@ -2097,8 +2097,9 @@ class SellInvoiceController extends Controller
         $invoice = SellInvoice::with(['items.diamonds', 'items.stones', 'items.packets',  'items.product', 'customer', 'paymentTransactions', 'exchangeItems', 'exchangeDiamonds'])->findOrFail($id);
         $adminId = $invoice->admin_id;
         $customer = \App\Models\Customer::where('id', $invoice->user_id)->first();
-
-        $business = \App\Models\BusinessDetail::where('user_id', $adminId)->first();
+     
+        // $business = \App\Models\BusinessDetail::where('user_id', $adminId)->first();
+        $business = \App\Models\Firm::find(session('selected_firm_id'));
         $bank = \App\Models\bankdetails::where('user_id', $adminId)->first();
 
         // Get template settings
@@ -2117,10 +2118,11 @@ class SellInvoiceController extends Controller
             ->where('is_visible', true)
             ->orderBy('display_order')
             ->get();
+   
         if (request()->has('pdf')) {
             return view('Sales.Invoices.invoice-one-a-dya', compact('invoice'));
         }
-
+   
         return view('Sales.Invoices.invoice-one-a-dya', compact('invoice', 'business', 'bank', 'customer', 'templateSettings', 'customBlocks'));
     }
 
