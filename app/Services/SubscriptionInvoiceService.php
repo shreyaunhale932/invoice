@@ -86,14 +86,10 @@ class SubscriptionInvoiceService
         });
     }
 
+
     private function generateInvoiceNumber(): string
     {
-        $financialYear = now()->month >= 4
-            ? now()->format('Y') . '-' . substr((string) (now()->year + 1), -2)
-            : (now()->year - 1) . '-' . now()->format('y');
-
-        $prefix = config('subscription.invoice_prefix', 'SS')
-            . '/' . $financialYear . '/';
+        $prefix = 'SSPL/JWL/';
 
         $lastInvoice = SubscriptionInvoice::where(
             'invoice_number',
@@ -105,28 +101,32 @@ class SubscriptionInvoiceService
             ->first();
 
         $lastNumber = $lastInvoice
-            ? (int) substr($lastInvoice->invoice_number, strrpos($lastInvoice->invoice_number, '/') + 1)
+            ? (int) substr(
+                $lastInvoice->invoice_number,
+                strrpos($lastInvoice->invoice_number, '/') + 1
+            )
             : 0;
 
-        return $prefix . str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
+        return $prefix . str_pad($lastNumber + 1, 5, '0', STR_PAD_LEFT);
     }
 
 
-public function generatePdf(SubscriptionInvoice $invoice): SubscriptionInvoice
-{
-    $pdf = Pdf::loadView('subscription.invoice-pdf', [
-        'invoice' => $invoice,
-    ])->setPaper('a4');
 
-    $path = 'subscription-invoices/' .
-        str_replace('/', '_', $invoice->invoice_number) . '.pdf';
+    public function generatePdf(SubscriptionInvoice $invoice): SubscriptionInvoice
+    {
+        $pdf = Pdf::loadView('subscription.invoice-pdf', [
+            'invoice' => $invoice,
+        ])->setPaper('a4');
 
-    Storage::disk('local')->put($path, $pdf->output());
+        $path = 'subscription-invoices/' .
+            str_replace('/', '_', $invoice->invoice_number) . '.pdf';
 
-    $invoice->update([
-        'pdf_path' => $path,
-    ]);
+        Storage::disk('local')->put($path, $pdf->output());
 
-    return $invoice;
-}
+        $invoice->update([
+            'pdf_path' => $path,
+        ]);
+
+        return $invoice;
+    }
 }
