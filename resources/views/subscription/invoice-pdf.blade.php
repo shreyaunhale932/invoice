@@ -201,27 +201,27 @@
 
                     {{ config('subscription.supplier.address') }}<br>
 
-                    State: {{ config('subscription.supplier.state') }}
+                    <strong>State:</strong> {{ config('subscription.supplier.state') }}
                     ({{ config('subscription.supplier.state_code') }})<br>
 
                     @if (config('subscription.supplier.contact_number'))
-                        Contact: {{ config('subscription.supplier.contact_number') }}<br>
+                        <strong>Contact:</strong> {{ config('subscription.supplier.contact_number') }}<br>
                     @endif
 
                     @if (config('subscription.supplier.email'))
-                        Email: {{ config('subscription.supplier.email') }}<br>
+                        <strong>Email:</strong> {{ config('subscription.supplier.email') }}<br>
                     @endif
 
                     @if (config('subscription.supplier.gstin'))
-                        GSTIN: {{ config('subscription.supplier.gstin') }}<br>
+                        <strong>GSTIN:</strong> {{ config('subscription.supplier.gstin') }}<br>
                     @endif
 
                     @if (config('subscription.supplier.pan'))
-                        PAN: {{ config('subscription.supplier.pan') }}<br>
+                        <strong>PAN:</strong> {{ config('subscription.supplier.pan') }}<br>
                     @endif
 
                     @if (config('subscription.supplier.website'))
-                        Website: {{ config('subscription.supplier.website') }}
+                        <strong>Website:</strong> {{ config('subscription.supplier.website') }}
                     @endif
                 </div>
             </td>
@@ -231,7 +231,7 @@
 
                 <div class="details">
                     <strong>{{ $invoice->customer_name }}</strong><br>
-                    {{ $invoice->subscription->admin->name }}<br>
+                    <strong>{{ $invoice->subscription->admin->name }}</strong><br>
 
                     {{ $invoice->subscription->admin->address }}<br>
 
@@ -240,13 +240,13 @@
                     - {{ $invoice->subscription->admin->pincode }}<br>
 
                     @if ($invoice->subscription->admin->phone)
-                        Mobile: {{ $invoice->subscription->admin->phone }}<br>
+                        <strong>Mobile:</strong> {{ $invoice->subscription->admin->phone }}<br>
                     @endif
 
-                    Email: {{ $invoice->customer_email }}<br>
+                    <strong>Email:</strong> {{ $invoice->customer_email }}<br>
 
                     @if ($invoice->customer_gstin)
-                        GSTIN: {{ $invoice->customer_gstin }}<br>
+                        <strong>GSTIN:</strong> {{ $invoice->customer_gstin }}<br>
                     @endif
 
 
@@ -346,7 +346,16 @@
             </td>
         </tr>
     </table>
+      @php
+    $amount = (int) $invoice->total_amount;
 
+    $words = new \NumberFormatter('en_IN', \NumberFormatter::SPELLOUT);
+@endphp
+
+<div style="margin-top: 15px; text-align: right; font-size: 10px;">
+    <strong>Amount in Words:</strong>
+    Indian Rupees {{ ucfirst($words->format($amount)) }} Only
+</div>
     <!-- Footer -->
   <div class="footer">
     <table style="width: 100%; border: none;">
